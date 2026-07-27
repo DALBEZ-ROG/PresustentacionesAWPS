@@ -19,6 +19,20 @@ export class RegistrarSolicitudComponent implements OnInit {
     enviando = false;
     bloqueado = false;
 
+    /** Debe coincidir con SolicitudServiceImpl.TITULO_TEMA_MIN / _MAX del backend */
+    readonly TITULO_MIN = 10;
+    readonly TITULO_MAX = 200;
+
+    get tituloTema() {
+        return this.solicitudForm.get('tituloTema');
+    }
+
+    /** Longitud real del título, ignorando espacios sobrantes (igual que el backend) */
+    get tituloLargo(): number {
+        const v: string = this.tituloTema?.value ?? '';
+        return v.trim().replace(/\s+/g, ' ').length;
+    }
+
     constructor(
         private fb: FormBuilder,
         private solicitudService: SolicitudService,
@@ -29,7 +43,11 @@ export class RegistrarSolicitudComponent implements OnInit {
 
     ngOnInit(): void {
         this.solicitudForm = this.fb.group({
-            tituloTema: ['', [Validators.required, Validators.minLength(10)]],
+            tituloTema: ['', [
+                Validators.required,
+                Validators.minLength(this.TITULO_MIN),
+                Validators.maxLength(this.TITULO_MAX)
+            ]],
             modalidad: ['', Validators.required]
         });
 
@@ -59,7 +77,13 @@ export class RegistrarSolicitudComponent implements OnInit {
             this.enviando = true;
             const estudianteId = this.authService.getUserId();
 
-            this.solicitudService.registrarSolicitud(estudianteId, this.solicitudForm.value).subscribe({
+            // Normalizar igual que el backend antes de enviar
+            const datos = {
+                ...this.solicitudForm.value,
+                tituloTema: (this.tituloTema?.value ?? '').trim().replace(/\s+/g, ' ')
+            };
+
+            this.solicitudService.registrarSolicitud(estudianteId, datos).subscribe({
                 next: () => {
                     this.enviando = false;
                     this.notification.success('Tu tema de tesis ha sido registrado con éxito.', 'Registro Completado');
@@ -72,7 +96,21 @@ export class RegistrarSolicitudComponent implements OnInit {
                 }
             });
         } else {
-            this.notification.error('Por favor, llena todos los campos correctamente.', 'Formulario Incompleto');
+            this.solicitudForm.markAllAsTouched();
+            const t = this.tituloTema;
+            if (t?.hasError('maxlength')) {
+                this.notification.error(
+                    `El título del tema no puede superar los ${this.TITULO_MAX} caracteres (llevas ${this.tituloLargo}).`,
+                    'Tema demasiado extenso'
+                );
+            } else if (t?.hasError('minlength')) {
+                this.notification.error(
+                    `El título del tema debe tener al menos ${this.TITULO_MIN} caracteres.`,
+                    'Tema demasiado corto'
+                );
+            } else {
+                this.notification.error('Por favor, llena todos los campos correctamente.', 'Formulario Incompleto');
+            }
         }
     }
 }

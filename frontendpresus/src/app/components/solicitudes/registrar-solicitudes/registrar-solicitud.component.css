@@ -130,9 +130,43 @@
     box-shadow: none;
 }
 
+/* ── Contador de caracteres y validación del título ─────────────────── */
+.titulo-ayuda {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.contador-chars {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #64748b;
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+}
+
+.contador-chars.contador-cerca  { color: #d29922; }
+.contador-chars.contador-limite { color: #dc2626; }
+
+.error-msg {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #dc2626;
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    MODO OSCURO — :host-context para Angular ViewEncapsulation
    ══════════════════════════════════════════════════════════════════════ */
+
+body.dark-mode .contador-chars                 { color: #8b949e !important; }
+body.dark-mode .contador-chars.contador-cerca  { color: #f0b429 !important; }
+body.dark-mode .contador-chars.contador-limite { color: #f85149 !important; }
+body.dark-mode .error-msg                      { color: #f85149 !important; }
 
 /* Fondos de página y contenedores */
 body.dark-mode .page-wrapper     { color: #c9d1d9; }

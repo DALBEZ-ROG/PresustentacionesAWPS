@@ -23,10 +23,34 @@
               formControlName="tituloTema"
               class="input-premium"
               rows="6"
+              [maxlength]="TITULO_MAX"
               placeholder="Escriba aquí el nombre completo de su proyecto de investigación...">
             </textarea>
           </div>
-          <small class="text-muted mt-2 d-block">Mínimo 10 caracteres requeridos para la validación.</small>
+
+          <div class="titulo-ayuda">
+            <small class="text-muted">
+              Entre {{ TITULO_MIN }} y {{ TITULO_MAX }} caracteres.
+            </small>
+            <small class="contador-chars"
+                   [class.contador-limite]="tituloLargo >= TITULO_MAX"
+                   [class.contador-cerca]="tituloLargo >= TITULO_MAX - 30 && tituloLargo < TITULO_MAX">
+              {{ tituloLargo }} / {{ TITULO_MAX }}
+            </small>
+          </div>
+
+          <small class="error-msg" *ngIf="tituloTema?.touched && tituloTema?.hasError('minlength')">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            El título debe tener al menos {{ TITULO_MIN }} caracteres.
+          </small>
+          <small class="error-msg" *ngIf="tituloTema?.touched && tituloTema?.hasError('required')">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            El título del tema es obligatorio.
+          </small>
+          <small class="error-msg" *ngIf="tituloLargo >= TITULO_MAX">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            Alcanzaste el límite de {{ TITULO_MAX }} caracteres. Resume el título del tema.
+          </small>
         </div>
 
         <div class="form-section-card">

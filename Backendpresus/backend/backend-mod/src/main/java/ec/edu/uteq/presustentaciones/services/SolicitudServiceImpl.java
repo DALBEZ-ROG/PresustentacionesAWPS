@@ -29,7 +29,35 @@ public class SolicitudServiceImpl implements SolicitudService {
     private final NotificacionService notificacionService;
     private final UsuarioRepository usuarioRepository;
 
+    /** Longitud permitida para el título del tema (la columna admite hasta 300). */
+    public static final int TITULO_TEMA_MIN = 10;
+    public static final int TITULO_TEMA_MAX = 200;
+
     // ─── Helpers ────────────────────────────────────────────────────────────
+
+    /**
+     * Valida el título del tema y lo normaliza (recorta espacios sobrantes).
+     * Se aplica al crear la solicitud, sin importar el endpoint usado.
+     */
+    private void validarTituloTema(Solicitud datos) {
+        String titulo = datos.getTituloTema() == null ? "" : datos.getTituloTema().trim();
+        // Colapsar espacios/saltos de línea repetidos para que el conteo sea real
+        titulo = titulo.replaceAll("\\s+", " ");
+
+        if (titulo.isEmpty()) {
+            throw new RuntimeException("El título del tema es obligatorio.");
+        }
+        if (titulo.length() < TITULO_TEMA_MIN) {
+            throw new RuntimeException(
+                    "El título del tema debe tener al menos " + TITULO_TEMA_MIN + " caracteres.");
+        }
+        if (titulo.length() > TITULO_TEMA_MAX) {
+            throw new RuntimeException(
+                    "El título del tema no puede superar los " + TITULO_TEMA_MAX
+                            + " caracteres (ingresaste " + titulo.length() + ").");
+        }
+        datos.setTituloTema(titulo);
+    }
 
     private void notificarAdmins(String mensaje) {
         List<Usuario> admins = usuarioRepository.findByRol("ADMIN");
@@ -56,6 +84,8 @@ public class SolicitudServiceImpl implements SolicitudService {
     @Override
     @Transactional
     public Solicitud crearSolicitud(Long estudianteId, Solicitud datos) {
+        validarTituloTema(datos);
+
         Estudiante estudiante = estudianteRepository.findById(estudianteId)
                 .orElseThrow(() -> new RuntimeException("Estudiante no encontrado con ID: " + estudianteId));
 
