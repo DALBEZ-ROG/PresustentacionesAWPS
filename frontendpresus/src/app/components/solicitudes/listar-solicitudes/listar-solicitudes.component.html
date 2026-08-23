@@ -38,8 +38,8 @@
         <tr *ngFor="let s of solicitudes">
           <td *ngIf="esAdmin()">
             <div class="alumno-info">
-              <div class="avatar-sm">{{ (s.estudiante?.usuario?.nombre || 'E')[0] }}</div>
-              <span>{{ s.estudiante?.usuario?.nombre }} {{ s.estudiante?.usuario?.apellido }}</span>
+              <div class="avatar-sm">{{ (s.estudiante.usuario.nombre || 'E')[0] }}</div>
+              <span>{{ s.estudiante.usuario.nombre }} {{ s.estudiante.usuario.apellido }}</span>
             </div>
           </td>
           <td class="titulo-cell" [title]="s.tituloTema">{{ s.tituloTema }}</td>

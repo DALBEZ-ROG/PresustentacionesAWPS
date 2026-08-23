@@ -17,7 +17,7 @@
       <div class="sc-label">Solicitud #{{ solicitudId }}</div>
       <h3 class="sc-titulo">Documento de Anteproyecto</h3>
       <div class="sc-meta">
-        <span><i class="bi bi-file-earmark-pdf me-1"></i>Formato PDF · Máximo 10 MB</span>
+        <span><i class="bi bi-file-earmark-pdf me-1"></i>Formato PDF · Máximo 20 MB</span>
         <span *ngIf="anteproyectoExistente">
           <span class="badge" [ngClass]="estadoBadge">{{ anteproyectoExistente.estado }}</span>
         </span>
@@ -31,12 +31,12 @@
         <h4 class="bloqueo-titulo">PDF ya cargado</h4>
         <p class="bloqueo-desc">
           Tu anteproyecto está en estado
-          <strong>{{ anteproyectoExistente.estado }}</strong>.
+          <strong>{{ anteproyectoExistente?.estado }}</strong>.
           Solo puedes reemplazar el PDF si el coordinador lo rechaza y te solicita una corrección.
         </p>
-        <div class="bloqueo-info" *ngIf="anteproyectoExistente.observaciones">
+        <div class="bloqueo-info" *ngIf="anteproyectoExistente?.observaciones">
           <i class="bi bi-chat-text me-2"></i>
-          <strong>Observación del coordinador:</strong> {{ anteproyectoExistente.observaciones }}
+          <strong>Observación del coordinador:</strong> {{ anteproyectoExistente?.observaciones }}
         </div>
       </div>
       <div class="form-footer">
@@ -67,8 +67,8 @@
       <div class="alerta-rechazo" *ngIf="anteproyectoExistente?.estado === 'RECHAZADO'">
         <i class="bi bi-exclamation-triangle-fill me-2"></i>
         El coordinador rechazó tu anteproyecto anterior. Puedes subir una versión corregida.
-        <span *ngIf="anteproyectoExistente.observaciones">
-          <strong>Motivo:</strong> {{ anteproyectoExistente.observaciones }}
+        <span *ngIf="anteproyectoExistente?.observaciones">
+          <strong>Motivo:</strong> {{ anteproyectoExistente?.observaciones }}
         </span>
       </div>
 
@@ -88,7 +88,7 @@
         <p class="upload-label">
           {{ archivoSeleccionado ? 'Clic para cambiar el archivo' : 'Haga clic para seleccionar el PDF' }}
         </p>
-        <span class="upload-hint">Solo archivos PDF · Máx. 10 MB</span>
+        <span class="upload-hint">Solo archivos PDF · Máx. 20 MB</span>
       </div>
 
       <!-- Advertencia sin archivo -->

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -28,7 +29,7 @@ export class PerfilComponent implements OnInit {
     emailInvalido = false;
     modoEdicion = false;
 
-    private apiUrl = 'http://localhost:8080/api/usuarios';
+    private apiUrl = `${environment.apiUrl}/usuarios`;
 
     constructor(
         private http: HttpClient,

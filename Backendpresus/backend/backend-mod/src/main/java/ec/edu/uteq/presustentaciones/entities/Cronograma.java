@@ -34,9 +34,11 @@ public class Cronograma {
     private LocalDateTime fechaInicio;
     
     @Column(name = "duracion_min", nullable = false)
+    @Builder.Default
     private Integer duracionMin = 45;
     
     @Column(name = "estado", nullable = false, length = 30)
+    @Builder.Default
     private String estado = "ACTIVO";
     
     @Column(name = "creado_en", nullable = false, updatable = false)

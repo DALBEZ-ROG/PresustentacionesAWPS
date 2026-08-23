@@ -6,6 +6,7 @@ import { SolicitudService } from '../../../services/solicitud.service';
 import { NotificationService } from '../../../services/notification.service';
 import { AuthService } from '../../../services/auth.service';
 import { EstadoService } from '../../../services/estado.service';
+import { EstadoSolicitudDetalle, Solicitud } from '../../../models/solicitud.model';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -17,7 +18,7 @@ import { EstadoService } from '../../../services/estado.service';
 })
 export class ListarSolicitudesComponent implements OnInit, OnDestroy {
     private pollingSubscriptions: Subscription[] = [];
-    solicitudes: any[] = [];
+    solicitudes: Solicitud[] = [];
     cargando = true;
     modalObs: string | null = null;
     modalTitulo = '';
@@ -46,7 +47,7 @@ export class ListarSolicitudesComponent implements OnInit, OnDestroy {
         this.solicitudes.forEach(sol => {
             if (estadosActivos.includes(sol.estado)) {
                 const sub = this.estadoService.pollingEstado(sol.id, 15000).subscribe({
-                    next: (est: any) => {
+                    next: (est: EstadoSolicitudDetalle) => {
                         if (est.solicitudEstado && est.solicitudEstado !== sol.estado) {
                             sol.estado = est.solicitudEstado;
                             this.cdr.markForCheck();
@@ -138,7 +139,7 @@ export class ListarSolicitudesComponent implements OnInit, OnDestroy {
         return estadosConObservaciones.includes(estado);
     }
 
-    formatModalidad(modalidad: string): string {
+    formatModalidad(modalidad: string | null): string {
         if (!modalidad) return '-';
         return modalidad.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
     }

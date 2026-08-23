@@ -27,6 +27,16 @@ public class Solicitud {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Estudiante estudiante;
     
+    /**
+     * RF-01: período académico al que pertenece la solicitud. Junto con el
+     * estudiante forma la clave de unicidad (índice parcial
+     * ux_solicitud_estudiante_periodo_activa sobre las solicitudes en curso).
+     */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "periodo_academico_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private PeriodoAcademico periodoAcademico;
+
     @Column(name = "titulo_tema", nullable = false, length = 300)
     private String tituloTema;
     
@@ -55,6 +65,7 @@ public class Solicitud {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 30)
+    @Builder.Default
     private EstadoSolicitud estado = EstadoSolicitud.CREADA;
 
     @Column(name = "motivo_suspension", columnDefinition = "TEXT")

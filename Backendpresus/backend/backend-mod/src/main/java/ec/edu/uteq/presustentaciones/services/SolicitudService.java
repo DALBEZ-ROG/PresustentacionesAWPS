@@ -14,6 +14,8 @@ public interface SolicitudService {
     List<Solicitud> listarSolicitudes();
     List<Solicitud> listarPorEstudiante(Long estudianteId);
     List<Solicitud> listarPorUsuario(Long usuarioId);
+    /** Solicitudes del usuario identificado por el subject del JWT (su email). */
+    List<Solicitud> listarPorEmail(String email);
     Optional<Solicitud> obtenerPorId(Long id);
     Solicitud suspenderSolicitud(Long solicitudId, String motivo);
 }

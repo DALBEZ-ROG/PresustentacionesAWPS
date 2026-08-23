@@ -3,6 +3,7 @@ package ec.edu.uteq.presustentaciones.services;
 import ec.edu.uteq.presustentaciones.entities.Anteproyecto;
 import ec.edu.uteq.presustentaciones.entities.Solicitud;
 import ec.edu.uteq.presustentaciones.entities.Usuario;
+import ec.edu.uteq.presustentaciones.enums.EstadoSolicitud;
 import ec.edu.uteq.presustentaciones.repositories.AnteproyectoRepository;
 import ec.edu.uteq.presustentaciones.repositories.SolicitudRepository;
 import ec.edu.uteq.presustentaciones.repositories.UsuarioRepository;
@@ -38,6 +39,12 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
     @Value("${app.upload.dir:uploads/anteproyectos}")
     private String uploadDir;
 
+    /** RF-02: tamaño máximo permitido para el PDF del anteproyecto (20 MB). */
+    public static final long TAMANO_MAXIMO_BYTES = 20L * 1024 * 1024;
+
+    /** RF-02: firma binaria de un archivo PDF ("%PDF"). */
+    private static final byte[] FIRMA_PDF = { 0x25, 0x50, 0x44, 0x46 };
+
     public AnteproyectoServiceImpl(AnteproyectoRepository ar, SolicitudRepository sr,
                                    NotificacionService ns, UsuarioRepository ur) {
         this.anteproyectoRepository = ar;
@@ -51,9 +58,12 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
         Solicitud solicitud = solicitudRepository.findById(solicitudId)
                 .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
 
-        if ("SUSPENDIDA".equals(solicitud.getEstado())) {
+        if (EstadoSolicitud.SUSPENDIDA.equals(solicitud.getEstado())) {
             throw new RuntimeException("Tu trabajo ha sido suspendido y no puedes subir archivos. Motivo: " + solicitud.getMotivoSuspension());
         }
+
+        // RF-02: validar tamaño y formato antes de escribir nada en disco
+        validarArchivo(archivo);
 
         Path dirPath = Paths.get(uploadDir);
         try { Files.createDirectories(dirPath); } catch (IOException e) {
@@ -89,6 +99,40 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
         notificarAdminsNuevoAnteproyecto(solicitud);
 
         return guardado;
+    }
+
+    /**
+     * RF-02: valida que el archivo recibido sea un PDF real y no supere los 20 MB.
+     * Se ejecuta antes de escribir en disco para no dejar basura ante un rechazo.
+     */
+    private void validarArchivo(MultipartFile archivo) {
+        if (archivo == null || archivo.isEmpty()) {
+            throw new RuntimeException("Debes adjuntar un archivo PDF.");
+        }
+
+        if (archivo.getSize() > TAMANO_MAXIMO_BYTES) {
+            throw new RuntimeException(String.format(
+                    "El archivo supera el tamaño máximo permitido de 20 MB (recibido: %.2f MB).",
+                    archivo.getSize() / (1024.0 * 1024.0)));
+        }
+
+        String contentType = archivo.getContentType();
+        String nombre = archivo.getOriginalFilename();
+        boolean tipoOk = "application/pdf".equalsIgnoreCase(contentType);
+        boolean extensionOk = nombre != null && nombre.toLowerCase().endsWith(".pdf");
+        if (!tipoOk || !extensionOk) {
+            throw new RuntimeException("Formato de archivo incorrecto: solo se admiten archivos PDF.");
+        }
+
+        // Verificación de contenido real: los PDF empiezan con la firma "%PDF"
+        try (InputStream is = archivo.getInputStream()) {
+            byte[] cabecera = is.readNBytes(FIRMA_PDF.length);
+            if (!java.util.Arrays.equals(cabecera, FIRMA_PDF)) {
+                throw new RuntimeException("El archivo está corrupto o no es un PDF válido.");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("No se pudo leer el archivo para validar su formato.", e);
+        }
     }
 
     private String calcularSha256YGuardar(MultipartFile archivo, Path destino) {

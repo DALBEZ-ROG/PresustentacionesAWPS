@@ -1,16 +1,19 @@
 package ec.edu.uteq.presustentaciones.controllers;
 
-import ec.edu.uteq.presustentaciones.repositories.*;
+import ec.edu.uteq.presustentaciones.services.EstadoConsultaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * RF-03: Endpoint de polling para estado en tiempo real.
  * El frontend consulta cada N segundos para reflejar cambios sin WebSocket.
+ *
+ * El controlador no accede a repositorios: delega en {@link EstadoConsultaService},
+ * respetando la cadena Controller → Service → Repository de los diagramas DS-01..DS-03.
  */
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
@@ -18,11 +21,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class EstadoTiempoRealController {
 
-    private final SolicitudRepository solicitudRepo;
-    private final AnteproyectoRepository anteproyectoRepo;
-    private final CronogramaRepository cronogramaRepo;
-    private final ActaRepository actaRepo;
-    private final EvaluacionRepository evaluacionRepo;
+    private final EstadoConsultaService estadoConsultaService;
 
     /**
      * Devuelve el estado completo de una solicitud en un solo request.
@@ -31,41 +30,7 @@ public class EstadoTiempoRealController {
      */
     @GetMapping("/solicitud/{id}")
     public ResponseEntity<Map<String, Object>> estadoSolicitud(@PathVariable Long id) {
-        Map<String, Object> estado = new HashMap<>();
-
-        solicitudRepo.findById(id).ifPresent(s -> {
-            estado.put("solicitudEstado", s.getEstado());
-            estado.put("solicitudId", s.getId());
-        });
-
-        anteproyectoRepo.findBySolicitudId(id).ifPresent(a -> {
-            estado.put("anteproyectoEstado", a.getEstado());
-            estado.put("anteproyectoSha256", a.getSha256Hash() != null ? a.getSha256Hash() : null);
-            estado.put("anteproyectoIntegridadVerificada", a.getSha256Hash() != null);
-        });
-
-        cronogramaRepo.findBySolicitudId(id).ifPresent(c -> {
-            estado.put("cronogramaFecha", c.getFechaInicio());
-            estado.put("cronogramaSala", c.getSala() != null ? c.getSala().getNombre() : null);
-            estado.put("cronogramaEstado", c.getEstado());
-        });
-
-        evaluacionRepo.findBySolicitudId(id).ifPresent(e -> {
-            estado.put("evaluacionNotaInstructor", e.getNotaInstructor());
-            estado.put("evaluacionNotaJurado", e.getNotaJurado());
-        });
-
-        actaRepo.findBySolicitudId(id).ifPresent(a -> {
-            estado.put("actaGenerada", true);
-            estado.put("actaFirmasCompletadas", a.getFirmasCompletadas());
-            estado.put("actaFirmasRequeridas", a.getFirmasRequeridas());
-            estado.put("actaCompleta", a.isFirmada());
-        });
-
-        if (!estado.containsKey("actaGenerada")) estado.put("actaGenerada", false);
-        estado.put("timestamp", System.currentTimeMillis());
-
-        return ResponseEntity.ok(estado);
+        return ResponseEntity.ok(estadoConsultaService.obtenerEstadoSolicitud(id));
     }
 
     /**
@@ -74,15 +39,7 @@ public class EstadoTiempoRealController {
      */
     @PostMapping("/solicitudes/batch")
     public ResponseEntity<Map<Long, Map<String, Object>>> estadoBatch(
-            @RequestBody java.util.List<Long> solicitudIds) {
-        Map<Long, Map<String, Object>> resultado = new HashMap<>();
-        for (Long id : solicitudIds) {
-            Map<String, Object> est = new HashMap<>();
-            solicitudRepo.findById(id).ifPresent(s -> est.put("estado", s.getEstado()));
-            evaluacionRepo.findBySolicitudId(id).ifPresent(e -> est.put("evaluada", true));
-            if (!est.containsKey("evaluada")) est.put("evaluada", false);
-            resultado.put(id, est);
-        }
-        return ResponseEntity.ok(resultado);
+            @RequestBody List<Long> solicitudIds) {
+        return ResponseEntity.ok(estadoConsultaService.obtenerEstadoBatch(solicitudIds));
     }
 }

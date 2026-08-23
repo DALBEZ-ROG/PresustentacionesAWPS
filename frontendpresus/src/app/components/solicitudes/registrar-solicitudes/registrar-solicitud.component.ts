@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { SolicitudService } from '../../../services/solicitud.service';
 import { NotificationService } from '../../../services/notification.service';
 import { AuthService } from '../../../services/auth.service';
+import { Solicitud } from '../../../models/solicitud.model';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -55,7 +56,7 @@ export class RegistrarSolicitudComponent implements OnInit {
         this.solicitudService.listarMisSolicitudes().subscribe({
             next: (sols) => {
                 const estadosPermiten = ['SUSPENDIDA', 'RECHAZADA'];
-                const tieneActiva = sols.length > 0 && !sols.every((s: any) => estadosPermiten.includes(s.estado));
+                const tieneActiva = sols.length > 0 && !sols.every((s: Solicitud) => estadosPermiten.includes(s.estado));
                 if (tieneActiva) {
                     this.bloqueado = true;
                     this.notification.error(

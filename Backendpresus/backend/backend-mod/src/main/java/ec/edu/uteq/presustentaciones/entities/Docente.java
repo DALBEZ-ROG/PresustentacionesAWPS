@@ -28,9 +28,11 @@ public class Docente {
     private String areaEspecialidad;
     
     @Column(name = "carga_horaria_semanal", nullable = false)
+    @Builder.Default
     private Integer cargaHorariaSemanal = 0;
     
     @Column(name = "disponible", nullable = false)
+    @Builder.Default
     private Boolean disponible = true;
     
     @Column(name = "creado_en", nullable = false, updatable = false)

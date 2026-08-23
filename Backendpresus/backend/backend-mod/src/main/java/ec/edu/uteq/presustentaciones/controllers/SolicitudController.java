@@ -1,7 +1,6 @@
 package ec.edu.uteq.presustentaciones.controllers;
 
 import ec.edu.uteq.presustentaciones.entities.Solicitud;
-import ec.edu.uteq.presustentaciones.repositories.UsuarioRepository;
 import ec.edu.uteq.presustentaciones.services.SolicitudService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,11 +16,9 @@ import java.util.Map;
 public class SolicitudController {
 
     private final SolicitudService solicitudService;
-    private final UsuarioRepository usuarioRepository;
 
-    public SolicitudController(SolicitudService solicitudService, UsuarioRepository usuarioRepository) {
+    public SolicitudController(SolicitudService solicitudService) {
         this.solicitudService = solicitudService;
-        this.usuarioRepository = usuarioRepository;
     }
 
     @PostMapping("/crear/{estudianteId}")
@@ -48,10 +45,7 @@ public class SolicitudController {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             String email = auth.getName(); // el subject del JWT es el email
-            Long usuarioId = usuarioRepository.findByEmail(email)
-                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"))
-                    .getId();
-            return ResponseEntity.ok(solicitudService.listarPorUsuario(usuarioId));
+            return ResponseEntity.ok(solicitudService.listarPorEmail(email));
         } catch (RuntimeException e) {
             return ResponseEntity.ok(java.util.List.of());
         }

@@ -27,5 +27,6 @@ public class Sala {
     private Integer capacidad;
     
     @Column(name = "disponible", nullable = false)
+    @Builder.Default
     private Boolean disponible = true;
 }

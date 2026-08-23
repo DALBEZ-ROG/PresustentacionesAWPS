@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AnteproyectoService } from '../../../services/anteproyecto.service';
 import { SolicitudService } from '../../../services/solicitud.service';
 import { NotificationService } from '../../../services/notification.service';
+import { Anteproyecto } from '../../../models/solicitud.model';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -19,7 +20,7 @@ export class CargarAnteproyectoComponent implements OnInit {
     subiendo = false;
     intentoEnvio = false;
 
-    anteproyectoExistente: any = null;
+    anteproyectoExistente: Anteproyecto | null = null;
     cargando = true;
     bloqueado = false;
 
@@ -59,7 +60,7 @@ export class CargarAnteproyectoComponent implements OnInit {
         this.anteproyectoService.obtenerPorSolicitud(this.solicitudId).subscribe({
             next: (ap) => {
                 this.anteproyectoExistente = ap;
-                this.bloqueado = ap && ap.archivoPdf && ap.estado !== 'RECHAZADO';
+                this.bloqueado = !!(ap && ap.archivoPdf && ap.estado !== 'RECHAZADO');
                 this.cargando = false;
                 this.cdr.markForCheck();
             },
@@ -80,15 +81,16 @@ export class CargarAnteproyectoComponent implements OnInit {
         return '';
     }
 
-    onFileSelected(event: any): void {
-        const file: File = event.target.files[0];
+    onFileSelected(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const file: File | undefined = input.files?.[0];
         if (!file) return;
         if (file.type !== 'application/pdf') {
             this.notification.error('Solo se permiten archivos en formato PDF.', 'Formato inválido');
             return;
         }
-        if (file.size > 10 * 1024 * 1024) {
-            this.notification.error('El archivo supera los 10 MB permitidos.', 'Archivo muy grande');
+        if (file.size > 20 * 1024 * 1024) {
+            this.notification.error('El archivo supera los 20 MB permitidos.', 'Archivo muy grande');
             return;
         }
         this.archivoSeleccionado = file;

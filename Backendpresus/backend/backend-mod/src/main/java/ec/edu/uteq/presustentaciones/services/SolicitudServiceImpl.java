@@ -1,11 +1,13 @@
 package ec.edu.uteq.presustentaciones.services;
 
 import ec.edu.uteq.presustentaciones.entities.Estudiante;
+import ec.edu.uteq.presustentaciones.entities.PeriodoAcademico;
 import ec.edu.uteq.presustentaciones.entities.Solicitud;
 import ec.edu.uteq.presustentaciones.entities.Usuario;
 import ec.edu.uteq.presustentaciones.enums.EstadoSolicitud;
 import ec.edu.uteq.presustentaciones.repositories.AnteproyectoRepository;
 import ec.edu.uteq.presustentaciones.repositories.EstudianteRepository;
+import ec.edu.uteq.presustentaciones.repositories.PeriodoAcademicoRepository;
 import ec.edu.uteq.presustentaciones.repositories.SolicitudRepository;
 import ec.edu.uteq.presustentaciones.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class SolicitudServiceImpl implements SolicitudService {
     private final AnteproyectoRepository anteproyectoRepository;
     private final NotificacionService notificacionService;
     private final UsuarioRepository usuarioRepository;
+    private final PeriodoAcademicoRepository periodoAcademicoRepository;
 
     /** Longitud permitida para el título del tema (la columna admite hasta 300). */
     public static final int TITULO_TEMA_MIN = 10;
@@ -89,17 +92,27 @@ public class SolicitudServiceImpl implements SolicitudService {
         Estudiante estudiante = estudianteRepository.findById(estudianteId)
                 .orElseThrow(() -> new RuntimeException("Estudiante no encontrado con ID: " + estudianteId));
 
-        // Validar que no tenga solicitud activa o completada
-        List<Solicitud> existentes = solicitudRepository.findByEstudianteId(estudianteId);
+        // RF-01: la solicitud se vincula al período académico vigente
+        PeriodoAcademico periodo = periodoAcademicoRepository.findByActivoTrue()
+                .orElseThrow(() -> new RuntimeException(
+                        "No hay un período académico activo; no se puede registrar la solicitud."));
+
+        // RF-01: una única solicitud por estudiante y período académico.
+        // Solo se permite una nueva si la anterior de ESE período fue suspendida o rechazada.
+        List<Solicitud> existentes =
+                solicitudRepository.findByEstudianteIdAndPeriodoId(estudianteId, periodo.getId());
         List<String> estadosPermiten = List.of("SUSPENDIDA", "RECHAZADA");
         boolean puedeCrear = existentes.isEmpty() || existentes.stream()
                 .allMatch(s -> estadosPermiten.contains(s.getEstado().name()));
         if (!puedeCrear) {
-            throw new RuntimeException("Ya tienes una solicitud registrada. Solo puedes crear una nueva si fue suspendida o rechazada.");
+            throw new RuntimeException("Ya tienes una solicitud registrada en el período "
+                    + periodo.getNombre()
+                    + ". Solo puedes crear una nueva si fue suspendida o rechazada.");
         }
 
         datos.setEstado(EstadoSolicitud.CREADA);
         datos.setEstudiante(estudiante);
+        datos.setPeriodoAcademico(periodo);
         datos.setCreadoPor(estudiante.getUsuario());
         datos.setActualizadoPor(estudiante.getUsuario());
         datos.setFechaRegistro(LocalDateTime.now());
@@ -113,6 +126,13 @@ public class SolicitudServiceImpl implements SolicitudService {
         Estudiante estudiante = estudianteRepository.findByUsuarioId(usuarioId)
                 .orElseThrow(() -> new RuntimeException("No existe perfil de estudiante para el usuario ID: " + usuarioId));
         return crearSolicitud(estudiante.getId(), datos);
+    }
+
+    @Override
+    public List<Solicitud> listarPorEmail(String email) {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + email));
+        return listarPorUsuario(usuario.getId());
     }
 
     @Override
