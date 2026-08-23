@@ -1,2 +1,12 @@
 nul
 .idea/
+
+### Respaldos de base de datos ###
+# Los volcados de pg_dump incluyen la tabla `usuarios` con los hashes bcrypt
+# de las contrasenas. No deben versionarse bajo ninguna circunstancia.
+docs/respaldos/
+*.dump
+
+# Contiene hashes bcrypt reales de la tabla `usuarios` asociados a correos
+# concretos. Se conserva en disco pero queda fuera del control de versiones.
+docs/migraciones/20260822_01_rehash_bcrypt_costo12.sql
