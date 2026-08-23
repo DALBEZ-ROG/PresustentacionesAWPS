@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface EvaluacionJuradoRequest {
     solicitudId: number;
@@ -23,7 +24,7 @@ export interface EvaluacionJuradoResponse {
 
 @Injectable({ providedIn: 'root' })
 export class JuryEvaluationService {
-    private api = 'http://localhost:8080/api/evaluaciones-jurado';
+    private api = `${environment.apiUrl}/evaluaciones-jurado`;
 
     constructor(private http: HttpClient) {}
 

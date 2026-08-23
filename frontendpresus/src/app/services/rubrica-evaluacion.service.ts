@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface EscalaCriterioDTO {
   criterioId: number;
@@ -95,8 +96,8 @@ export interface ObservacionesCoordinadorDTO {
 
 @Injectable({ providedIn: 'root' })
 export class RubricaEvaluacionService {
-  private api = 'http://localhost:8080/api/rubrica-evaluacion';
-  private rubricaApi = 'http://localhost:8080/api/rubricas';
+  private api = `${environment.apiUrl}/rubrica-evaluacion`;
+  private rubricaApi = `${environment.apiUrl}/rubricas`;
 
   constructor(private http: HttpClient) {}
 
@@ -129,6 +130,6 @@ export class RubricaEvaluacionService {
   }
 
   obtenerObservacionesSolicitud(solicitudId: number): Observable<ObservacionesSolicitudDTO> {
-    return this.http.get<ObservacionesSolicitudDTO>(`http://localhost:8080/api/observaciones/solicitud/${solicitudId}`);
+    return this.http.get<ObservacionesSolicitudDTO>(`${environment.apiUrl}/observaciones/solicitud/${solicitudId}`);
   }
 }

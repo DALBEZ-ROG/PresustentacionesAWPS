@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ActaService {
-  private api = 'http://localhost:8080/api/actas';
+  private api = `${environment.apiUrl}/actas`;
 
   constructor(private http: HttpClient) {}
 

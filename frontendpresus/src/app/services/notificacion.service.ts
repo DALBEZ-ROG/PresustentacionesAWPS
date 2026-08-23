@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class NotificacionService {
-    private api = 'http://localhost:8080/api/notificaciones';
+    private api = `${environment.apiUrl}/notificaciones`;
 
     // Badge reactivo — cualquier componente puede suscribirse
     private _badge = new BehaviorSubject<number>(0);

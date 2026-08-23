@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TutoriaFase, TutoriaMensaje, TutoriaResumen } from '../models/tutoria.model';
+import { environment } from '../../environments/environment';
 
 export interface NuevoMensajeRequest {
   contenido: string;
@@ -10,7 +11,7 @@ export interface NuevoMensajeRequest {
 
 @Injectable({ providedIn: 'root' })
 export class TutoriaService {
-  private readonly base = 'http://localhost:8080/api/tutorias';
+  private readonly base = `${environment.apiUrl}/tutorias`;
 
   constructor(private http: HttpClient) {}
 
@@ -87,6 +88,6 @@ export class TutoriaService {
   /** Obtiene el Tutor (entidad Tutor, no JuradoAsignacion) asignado a una solicitud.
    *  Devuelve { id, ... } donde id es el tutorId que usan los endpoints de tutoría. */
   obtenerTutorPorSolicitud(solicitudId: number): Observable<any> {
-    return this.http.get<any>(`http://localhost:8080/api/tutores/solicitud/${solicitudId}`);
+    return this.http.get<any>(`${environment.apiUrl}/tutores/solicitud/${solicitudId}`);
   }
 }
