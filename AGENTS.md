@@ -6,8 +6,12 @@ Sistema integral para la gestión de pre-sustentaciones de trabajos de titulaci�
 
 - **Backend**: Spring Boot 3.2.1 + Java 17
 - **Frontend**: Angular 21
-- **Base de datos**: PostgreSQL
+- **Base de datos**: PostgreSQL 18
 - **Autenticación**: Spring Security + JWT
+
+> **El backend solo compila con JDK 17.** Con JDK 21+ el build falla en Lombok
+> (`ExceptionInInitializerError: com.sun.tools.javac.code.TypeTag :: UNKNOWN`).
+> Si el terminal inyecta otro JDK, fija `JAVA_HOME` al 17 antes de compilar.
 
 ---
 
@@ -71,10 +75,9 @@ ec.edu.uteq.presustentaciones/
 ├── config/              # Configuraciones (@Configuration)
 ├── controllers/         # Controladores REST (@RestController)
 ├── dto/                 # Data Transfer Objects
-├── entities/            # Entidades JPA (@Entity)
+├── entities/            # Entidades JPA (@Entity), incluidos los catálogos
 ├── enums/               # Enumeraciones
-├── exceptions/          # Manejo de excepciones
-├── repositories/       # Repositorios JPA (extends JpaRepository)
+├── repositories/        # Repositorios JPA (extends JpaRepository)
 ├── security/           # Seguridad JWT
 │   ├── jwt/             # JwtTokenProvider, JwtAuthenticationFilter
 │   ├── service/          # CustomUserDetailsService
@@ -206,7 +209,8 @@ src/app/
 ```typescript
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-    private apiUrl = 'http://localhost:8080/api/auth';
+    // La URL base viene del entorno, nunca escrita a mano
+    private apiUrl = `${environment.apiUrl}/auth`;
 
     constructor(private http: HttpClient, private router: Router) {}
 
@@ -283,14 +287,88 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 - Interceptor HTTP para agregar token automáticamente
 
 ### URLs de API
-- Backend: `http://localhost:8080/api`
+- Backend (desarrollo): `http://localhost:8090/api` — el 8080 y el 8081 están ocupados por Docker en la máquina de desarrollo
+- Backend (producción): HTTPS en el 8443, ver `docs/Procedimiento_Instalacion_Certificado_TLS.md`
 - Frontend: `http://localhost:4200`
 
+Nunca escribas la URL del backend a mano en un servicio del frontend: usa
+`environment.apiUrl`, que Angular sustituye por entorno vía `fileReplacements`.
+
 ### Base de Datos
-- PostgreSQL
-- Database: `presusDb`
-- Usuario: `postgres`
-- Password: `postgreAdmin19`
+- PostgreSQL, base `PresustentacionesAWPS` en **localhost:5433** (el 5432 lo ocupa
+  un contenedor Docker de otro proyecto)
+
+Las credenciales **no se versionan**. Viven en `src/main/resources/application.properties`,
+que está en `.gitignore`, y se sobreescriben con las variables `DB_URL`, `DB_USERNAME`
+y `DB_PASSWORD`. Este repositorio es público: no escribas usuarios, contraseñas ni
+volcados en ningún archivo versionado.
+
+### Cambios de esquema
+
+`spring.jpa.hibernate.ddl-auto` está en **`validate`**: si el esquema y las entidades
+divergen, la aplicación no arranca. **Nunca lo pongas en `update` para esquivar un
+error de validación** — si la validación falla, la divergencia es real.
+
+Todo cambio de esquema se hace con un script en `docs/migraciones/`, con nombre
+fechado (`AAAAMMDD_NN_descripcion.sql`), que debe ser:
+
+- **idempotente** — `IF NOT EXISTS`, `ON CONFLICT DO NOTHING` o un guard `DO $$`;
+- **transaccional** — `BEGIN … COMMIT`, con una verificación final que aborte con
+  `RAISE EXCEPTION` si quedan filas sin migrar o referencias huérfanas;
+- **verificable** — consulta el estado antes y después con `\echo`.
+
+Antes de ejecutar una migración, genera un respaldo con `pg_dump` en `docs/respaldos/`
+(esa carpeta está en `.gitignore`: los volcados incluyen hashes de contraseñas).
+
+Los scripts que Spring ejecuta al arrancar (`schema.sql` para las FK de catálogo,
+`data-catalogo.sql` para sembrarlos) y el `schema-completo.sql` de instalación limpia
+deben quedar alineados con la migración, o un despliegue desde cero divergirá.
+
+### Catálogos y normalización
+
+Los valores de dominio viven en tablas catálogo, no como texto libre. Hay dos formas
+en el proyecto, ambas válidas según el caso:
+
+- **Catálogo con código como PK** (`estado_solicitud`, `modalidad`, `rol_usuario`):
+  la entidad guarda el código y la FK se declara en `schema.sql`.
+- **Catálogo con `id` numérico** (`carrera`): asociación `@ManyToOne`.
+
+Cuando normalices un atributo de texto que ya consumen otros módulos, conserva el
+contrato hacia fuera con una propiedad derivada en lugar de propagar el cambio:
+
+```java
+@ManyToOne(fetch = FetchType.LAZY, optional = false)
+@JoinColumn(name = "carrera_id", nullable = false)
+private Carrera carreraRef;
+
+/** El consumidor sigue viendo `carrera` como cadena, igual que antes. */
+@Transient
+@JsonProperty("carrera")
+public String getCarrera() {
+    return carreraRef != null ? carreraRef.getNombre() : null;
+}
+```
+
+Si la asociación es `LAZY` y se serializa en un listado, añade `JOIN FETCH` en la
+consulta del repositorio o provocarás un N+1.
+
+---
+
+## Pruebas
+
+Suite actual: **117 pruebas, todas en verde**. Cobertura de instrucciones entre
+93,5 % y 100 % en los cuatro servicios del módulo, medida con JaCoCo.
+
+- Pruebas unitarias puras: **todas** las dependencias de persistencia van dobladas
+  con Mockito. Ninguna prueba puede depender de datos preexistentes en la base.
+- Agrupa los casos en `@Nested` con `@DisplayName` en español, describiendo la regla
+  de negocio y no el método (`"no se puede asociar a una carrera inexistente"`).
+- Si una prueba falla tras un cambio, **corrige el código, no la prueba**.
+
+```bash
+mvn clean test              # ejecuta la suite y genera JaCoCo
+# informe: target/site/jacoco/index.html
+```
 
 ---
 
@@ -367,5 +445,31 @@ public enum EstadoSolicitud {
 
 ## Recursos Adicionales
 
-- Swagger UI: `http://localhost:8080/api/swagger-ui.html`
-- Documentación: `Backendpresus/backend/backend-mod/INSTRUCCIONES.md`
+- Swagger UI: `http://localhost:8090/swagger-ui.html` (springdoc-openapi 2.3.0)
+- Backend: `Backendpresus/backend/backend-mod/README.md`
+
+### Mapa de `docs/`
+
+| Ruta | Contenido |
+|------|-----------|
+| `docs/00-planificacion/` | Planificación y cronograma |
+| `docs/01-artefactos/` | Artículo IEEE del módulo, con sus copias `.pre-*.bak.docx` |
+| `docs/02-metricas/` | Informes de calidad y métricas de producto |
+| `docs/03-gestion/` | Protocolo de control de cambios (Pressman) |
+| `docs/04-despliegue/` | Manual de despliegue y manual de usuario |
+| `docs/05-cierre/` | Informe SUS y documento de cierre |
+| `docs/diagramas/` | Los 9 diagramas: fuente `.puml` junto al `.png` generado |
+| `docs/migraciones/` | Scripts de cambio de esquema, fechados |
+| `docs/respaldos/` | Volcados `pg_dump` — **ignorado por git** |
+
+Los diagramas se regeneran con PlantUML a partir del `.puml`; edita siempre la
+fuente, nunca solo la imagen:
+
+```bash
+java -jar plantuml.jar -tpng -charset UTF-8 docs/diagramas/fig4_modelo_fisico.puml
+```
+
+Al cambiar el modelo de datos hay que actualizar el conceptual (fig. 2, notación
+Chen, sin tipos ni claves), el lógico (fig. 3, claves con tipos genéricos), el
+físico (fig. 4, tipos reales de PostgreSQL) y el de clases (fig. 6), y volver a
+incrustarlos en el artículo IEEE. Ningún diagrama debe contener sentencias SQL.

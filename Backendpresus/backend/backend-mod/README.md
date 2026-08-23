@@ -6,15 +6,15 @@ Sistema integral para la gestión de pre-sustentaciones de trabajos de titulaci�
 
 - **Java 17**
 - **Spring Boot 3.2.1**
-- **PostgreSQL 12+**
+- **PostgreSQL 18**
 - **Maven**
 - **Lombok**
 - **Swagger/OpenAPI**
 
 ## 📋 Requisitos Previos
 
-1. **Java JDK 17** o superior
-2. **PostgreSQL 12** o superior
+1. **Java JDK 17** — exactamente esa versión: con JDK 21+ el build falla en Lombok
+2. **PostgreSQL 18** (puerto 5433 en el entorno de desarrollo)
 3. **Maven 3.6** o superior
 4. **IntelliJ IDEA** (recomendado) o cualquier IDE compatible
 
@@ -22,10 +22,10 @@ Sistema integral para la gestión de pre-sustentaciones de trabajos de titulaci�
 
 ### 1. Base de Datos
 
-Ejecuta el script SQL proporcionado en PostgreSQL para crear el schema `presus` y todas las tablas necesarias.
+Ejecuta el script SQL proporcionado en PostgreSQL para crear todas las tablas necesarias.
 
 ```bash
-psql -U postgres -d presus_db -f schema.sql
+psql -h localhost -p 5433 -d PresustentacionesAWPS -f schema-completo.sql
 ```
 
 ### 2. Configuración de Aplicación
@@ -33,7 +33,7 @@ psql -U postgres -d presus_db -f schema.sql
 Edita `src/main/resources/application.properties` con tus credenciales de base de datos:
 
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/presus_db
+spring.datasource.url=jdbc:postgresql://localhost:5433/PresustentacionesAWPS
 spring.datasource.username=tu_usuario
 spring.datasource.password=tu_password
 ```
@@ -56,14 +56,14 @@ mvn spring-boot:run
 2. Espera a que Maven descargue las dependencias
 3. Ejecuta la clase `PreSustentacionesApplication` (botón verde ▶️)
 
-La aplicación estará disponible en: `http://localhost:8080/api`
+La aplicación estará disponible en: `http://localhost:8090/api`
 
 ## 📚 Documentación API
 
 Una vez iniciada la aplicación, accede a:
 
-- **Swagger UI**: http://localhost:8080/api/swagger-ui.html
-- **API Docs (JSON)**: http://localhost:8080/api/api-docs
+- **Swagger UI**: http://localhost:8090/swagger-ui.html
+- **API Docs (JSON)**: http://localhost:8090/v3/api-docs
 
 ## 🔗 Endpoints Principales
 
