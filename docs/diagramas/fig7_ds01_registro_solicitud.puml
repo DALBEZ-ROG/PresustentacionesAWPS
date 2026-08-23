@@ -1,0 +1,108 @@
+@startuml fig7_ds01_registro_solicitud
+title Fig. 7 — DS-01: Registro de solicitud (RF-01)
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #FDFDFD
+  BorderColor #4A6FA5
+}
+skinparam database {
+  BackgroundColor #E8F0F8
+  BorderColor #2F5D8A
+}
+
+actor "Estudiante" as EST
+participant "RegistrarSolicitud\nComponent" as COMP
+participant "SolicitudService\n(Angular)" as NGSVC
+participant "authInterceptor" as INT
+participant "JwtAuthentication\nFilter" as JWT
+participant "SolicitudController" as CTRL
+participant "SolicitudServiceImpl" as SVC
+participant "EstudianteRepository" as REPE
+participant "PeriodoAcademico\nRepository" as REPP
+participant "SolicitudRepository" as REPS
+database "PostgreSQL" as DB
+
+EST -> COMP : completa el formulario
+activate COMP
+COMP -> COMP : enviarFormulario()
+COMP -> NGSVC : registrarSolicitud(usuarioId, datos)
+activate NGSVC
+NGSVC -> INT : POST /api/solicitudes/crear-por-usuario/{usuarioId}
+activate INT
+INT -> INT : anade cabecera Authorization: Bearer <token>
+INT -> JWT : peticion HTTP
+activate JWT
+JWT -> JWT : validateToken(token)
+JWT -> CTRL : crearPorUsuario(usuarioId, datos)
+deactivate JWT
+activate CTRL
+
+CTRL -> SVC : crearSolicitudPorUsuario(usuarioId, datos)
+activate SVC
+SVC -> REPE : findByUsuarioId(usuarioId)
+activate REPE
+REPE -> DB : consulta del expediente
+DB --> REPE : Estudiante
+REPE --> SVC : Optional<Estudiante>
+deactivate REPE
+
+SVC -> SVC : crearSolicitud(estudianteId, datos)
+SVC -> SVC : validarTituloTema(datos)
+note right of SVC
+  Longitud entre TITULO_TEMA_MIN (10)
+  y TITULO_TEMA_MAX (200); se normalizan
+  los espacios repetidos
+end note
+
+SVC -> REPP : findByActivoTrue()
+activate REPP
+REPP -> DB : consulta del periodo vigente
+DB --> REPP : PeriodoAcademico
+REPP --> SVC : Optional<PeriodoAcademico>
+deactivate REPP
+
+alt no hay periodo academico activo
+  SVC --> CTRL : RuntimeException
+  CTRL --> NGSVC : 400 Bad Request
+end
+
+SVC -> REPS : findByEstudianteIdAndPeriodoId(estudianteId, periodoId)
+activate REPS
+REPS -> DB : consulta de solicitudes del periodo
+DB --> REPS : List<Solicitud>
+REPS --> SVC : List<Solicitud>
+deactivate REPS
+
+alt ya existe una solicitud en curso en ese periodo
+  SVC --> CTRL : RuntimeException("Ya tienes una solicitud registrada...")
+  CTRL --> NGSVC : 400 Bad Request
+  NGSVC --> COMP : error
+  COMP --> EST : mensaje de rechazo con el nombre del periodo
+else no existe o las anteriores fueron SUSPENDIDA / RECHAZADA
+  SVC -> SVC : estado := CREADA
+  SVC -> SVC : fechaRegistro := ahora\nactualizadoEn := ahora
+  SVC -> SVC : periodoAcademico := periodo vigente
+  SVC -> REPS : save(solicitud)
+  activate REPS
+  REPS -> DB : persistencia de la solicitud
+  note right of DB
+    El indice unico parcial
+    ux_solicitud_estudiante_periodo_activa
+    protege la regla tambien a nivel de base
+  end note
+  DB --> REPS : Solicitud (id asignado)
+  REPS --> SVC : Solicitud
+  deactivate REPS
+  SVC --> CTRL : Solicitud
+  deactivate SVC
+  CTRL --> NGSVC : 200 OK + Solicitud (JSON)
+  deactivate CTRL
+  deactivate INT
+  NGSVC --> COMP : Observable<Solicitud>
+  deactivate NGSVC
+  COMP --> EST : confirmacion, estado CREADA
+end
+deactivate COMP
+@enduml

@@ -1,0 +1,132 @@
+@startuml fig8_ds02_carga_validacion_sha256
+title Fig. 8 — DS-02: Carga y validacion SHA-256 del anteproyecto (RF-02)
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #FDFDFD
+  BorderColor #4A6FA5
+}
+skinparam database {
+  BackgroundColor #E8F0F8
+  BorderColor #2F5D8A
+}
+
+actor "Estudiante" as EST
+participant "CargarAnteproyecto\nComponent" as COMP
+participant "AnteproyectoService\n(Angular)" as NGSVC
+participant "AnteproyectoController" as CTRL
+participant "AnteproyectoServiceImpl" as SVC
+participant "SolicitudRepository" as REPS
+participant "AnteproyectoRepository" as REPA
+participant "Sistema de archivos" as FS
+database "PostgreSQL" as DB
+
+EST -> COMP : selecciona el archivo
+activate COMP
+COMP -> COMP : onFileSelected(event)
+COMP -> COMP : validacion previa en cliente:\ntipo application/pdf y tamano <= 20 MB
+EST -> COMP : subirArchivo()
+COMP -> NGSVC : enviarAnteproyecto(solicitudId, archivo)
+activate NGSVC
+NGSVC -> CTRL : POST /api/anteproyectos/enviar/{solicitudId}\n(multipart/form-data)
+activate CTRL
+
+alt el archivo supera el limite del contenedor
+  CTRL --> NGSVC : 413 Payload Too Large\n"El archivo supera el tamano maximo permitido de 20 MB."
+  note right of CTRL
+    Interceptado por GlobalExceptionHandler
+    (MaxUploadSizeExceededException)
+  end note
+end
+
+CTRL -> SVC : enviarAnteproyecto(solicitudId, archivo)
+activate SVC
+
+SVC -> REPS : findById(solicitudId)
+activate REPS
+REPS -> DB : consulta de la solicitud
+DB --> REPS : Solicitud
+REPS --> SVC : Optional<Solicitud>
+deactivate REPS
+
+alt la solicitud esta SUSPENDIDA
+  SVC --> CTRL : RuntimeException
+  CTRL --> NGSVC : 400 Bad Request
+end
+
+group Validacion del archivo — validarArchivo(archivo)
+  SVC -> SVC : (1) archivo vacio?
+  SVC -> SVC : (2) tamano <= TAMANO_MAXIMO_BYTES (20 MB)
+  SVC -> SVC : (3) tipo MIME application/pdf y extension .pdf
+  SVC -> SVC : (4) firma binaria del contenido = "%PDF"
+  note right of SVC
+    Las cuatro comprobaciones ocurren ANTES
+    de escribir nada en disco: un archivo
+    rechazado no deja residuos
+  end note
+  alt alguna validacion falla
+    SVC --> CTRL : RuntimeException\n(tamano / formato / corrupto)
+    CTRL --> NGSVC : 400 Bad Request
+    NGSVC --> COMP : error
+    COMP --> EST : mensaje de rechazo
+  end
+end
+
+group Calculo del hash — calcularSha256YGuardar(archivo, destino)
+  SVC -> FS : escritura mediante DigestInputStream (SHA-256)
+  activate FS
+  note right of FS
+    El hash se calcula durante la propia
+    escritura: se recorre el flujo una sola vez
+  end note
+  FS --> SVC : archivo almacenado
+  deactivate FS
+  SVC -> SVC : sha256 := representacion hexadecimal (64 caracteres)
+end
+
+SVC -> REPA : findBySolicitudId(solicitudId)
+activate REPA
+REPA -> DB : consulta del anteproyecto existente
+DB --> REPA : Anteproyecto o vacio
+REPA --> SVC : Optional<Anteproyecto>
+deactivate REPA
+
+alt ya hay PDF cargado y su estado no es RECHAZADO
+  SVC --> CTRL : RuntimeException("No puedes reemplazar el PDF...")
+  CTRL --> NGSVC : 400 Bad Request
+else primera carga o recarga tras rechazo
+  SVC -> SVC : estado := ENVIADO\nfechaEnvio := hoy\nsha256Hash := sha256\ntamanoBytes := tamano real
+  SVC -> REPA : save(anteproyecto)
+  activate REPA
+  REPA -> DB : persistencia del anteproyecto
+  DB --> REPA : Anteproyecto (id asignado)
+  REPA --> SVC : Anteproyecto
+  deactivate REPA
+  SVC -> SVC : notificarAdminsNuevoAnteproyecto(solicitud)
+  SVC --> CTRL : Anteproyecto
+  deactivate SVC
+  CTRL --> NGSVC : 200 OK + Anteproyecto (JSON)
+  deactivate CTRL
+  NGSVC --> COMP : Observable<Anteproyecto>
+  deactivate NGSVC
+  COMP --> EST : confirmacion con el hash SHA-256
+end
+
+== Verificacion posterior de integridad ==
+EST -> COMP : consultar integridad
+COMP -> NGSVC : verificarIntegridad(solicitudId)
+NGSVC -> CTRL : GET /api/anteproyectos/verificar/{solicitudId}
+CTRL -> SVC : verificarIntegridad(solicitudId)
+activate SVC
+SVC -> REPA : findBySolicitudId(solicitudId)
+REPA --> SVC : Anteproyecto (con hash registrado)
+SVC -> FS : lectura del archivo almacenado
+FS --> SVC : contenido
+SVC -> SVC : recalcula SHA-256 y lo compara\ncon el hash registrado
+SVC --> CTRL : true (integro) / false (alterado)
+deactivate SVC
+CTRL --> COMP : 200 OK + integridadOk y sha256Registrado
+COMP --> EST : "Archivo integro" o advertencia de modificacion
+deactivate COMP
+@enduml

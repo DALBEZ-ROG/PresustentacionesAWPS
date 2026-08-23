@@ -1,0 +1,133 @@
+@startuml fig4_modelo_fisico
+!pragma layout smetana
+title Fig. 4 — Modelo Fisico (PostgreSQL 18 — base PresustentacionesAWPS)
+skinparam dpi 150
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #2F5D8A
+}
+hide circle
+hide methods
+
+!define PK(x) <b><u>x</u></b>
+!define FK(x) <i>x</i>
+legend top left
+  <b><u>subrayado</u></b> = PRIMARY KEY    <i>cursiva</i> = FOREIGN KEY
+  NN = NOT NULL     Tipos y restricciones tomados de information_schema
+endlegend
+
+entity "usuarios" as usuarios {
+  PK(id) : BIGSERIAL NN
+  nombre : VARCHAR(255) NN
+  apellido : VARCHAR(255) NN
+  email : VARCHAR(255) NN
+  password : VARCHAR(255) NN
+  FK(rol) : VARCHAR(255) NN
+  activo : BOOLEAN NN
+  telefono : VARCHAR(255)
+  email_notificaciones : VARCHAR(255)
+  --
+  UNIQUE uk_kfsp0s1tflm1cwlj8idhqsad0 (email)
+}
+
+entity "rol_usuario" as rol_usuario {
+  PK(codigo) : VARCHAR(20) NN
+  descripcion : VARCHAR(100)
+}
+
+entity "estudiante" as estudiante {
+  PK(id) : BIGSERIAL NN
+  FK(usuario_id) : BIGINT NN
+  FK(carrera_id) : BIGINT NN
+  semestre : VARCHAR(30)
+  expediente_codigo : VARCHAR(60)
+  creado_en : TIMESTAMP NN
+  --
+  UNIQUE uk_gha9orehbdyuuxj2mh0jpbvgd (usuario_id)
+  UNIQUE uk_awaum50wmfw0ynul22v3k8ra3 (expediente_codigo)
+}
+
+entity "carrera" as carrera {
+  PK(id) : BIGSERIAL NN
+  nombre : VARCHAR(180) NN
+  --
+  UNIQUE uk_carrera_nombre (nombre)
+}
+
+entity "solicitud" as solicitud {
+  PK(id) : BIGSERIAL NN
+  FK(estudiante_id) : BIGINT NN
+  FK(periodo_academico_id) : BIGINT
+  titulo_tema : VARCHAR(300) NN
+  FK(modalidad) : VARCHAR(120)
+  fecha_registro : TIMESTAMP NN
+  FK(estado) : VARCHAR(30) NN
+  observaciones : TEXT
+  motivo_suspension : TEXT
+  suspendido_en : TIMESTAMP
+  actualizado_en : TIMESTAMP NN
+  FK(creado_por) : BIGINT
+  FK(actualizado_por) : BIGINT
+  --
+  UNIQUE PARCIAL ux_solicitud_estudiante_periodo_activa
+  (estudiante_id, periodo_academico_id)
+  WHERE estado NOT IN ('SUSPENDIDA','RECHAZADA')
+}
+
+entity "anteproyectos" as anteproyectos {
+  PK(id) : BIGSERIAL NN
+  FK(solicitud_id) : BIGINT
+  archivo_pdf : VARCHAR(255)
+  fecha_envio : DATE
+  FK(estado) : VARCHAR(30)
+  observaciones : TEXT
+  sha256_hash : VARCHAR(64)
+  tamano_bytes : BIGINT
+  --
+  UNIQUE uk_itvto59uexba7m5qjt1bcee7h (solicitud_id)
+}
+
+entity "periodo_academico" as periodo {
+  PK(id) : BIGSERIAL NN
+  nombre : VARCHAR(100) NN
+  tipo : VARCHAR(10) NN
+  fecha_inicio : DATE NN
+  fecha_fin : DATE NN
+  activo : BOOLEAN NN
+  creado_en : TIMESTAMP NN
+}
+
+entity "modalidad" as modalidad {
+  PK(codigo) : VARCHAR(50) NN
+  nombre : VARCHAR(120) NN
+  nota_minima_aprobacion : NUMERIC NN
+  peso_instructor : NUMERIC NN
+  peso_jurado : NUMERIC NN
+}
+
+entity "estado_solicitud" as est_sol {
+  PK(codigo) : VARCHAR(30) NN
+  --
+  CREADA, ENVIADA, APROBADA,
+  RECHAZADA, SUSPENDIDA, TUTORIA,
+  EVALUACION, CALIFICADA, COMPLETADA
+}
+
+entity "estado_anteproyecto" as est_ant {
+  PK(codigo) : VARCHAR(30) NN
+  --
+  ENVIADO, APROBADO, RECHAZADO
+}
+
+usuarios "1" -- "0..1" estudiante : fkmb0c2sqmehp6spvhm53mej2b7
+carrera "1" -- "0..*" estudiante : fk_estudiante_carrera
+rol_usuario "1" -- "0..*" usuarios : fk_usuarios_rol
+estudiante "1" -- "0..*" solicitud : fk1gfsheb54hb4313592ynmr5u4
+periodo "1" -- "0..*" solicitud : fk_solicitud_periodo
+modalidad "1" -- "0..*" solicitud : fk_solicitud_modalidad
+est_sol "1" -- "0..*" solicitud : fk_solicitud_estado
+solicitud "1" -- "0..1" anteproyectos : fknuplmmjrbs76slhxrt6swwytj
+est_ant "1" -- "0..*" anteproyectos : fk_anteproyecto_estado
+usuarios "1" -- "0..*" solicitud : fkbslas51apjrlk1sspwjxcahpd\nfk5lihp07xom3g6aiv6aid1mqoy
+@enduml

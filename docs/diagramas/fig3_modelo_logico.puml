@@ -1,0 +1,117 @@
+@startuml fig3_modelo_logico
+!pragma layout smetana
+title Fig. 3 — Modelo Logico (relacional)
+skinparam dpi 150
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #4A6FA5
+}
+hide circle
+hide methods
+
+!define PK(x) <b><u>x</u></b>
+!define FK(x) <i>x</i>
+legend top left
+  <b><u>subrayado</u></b> = clave primaria    <i>cursiva</i> = clave foranea
+  Tipos genericos: entero, texto, fecha, fecha-hora, booleano, decimal
+endlegend
+
+entity "usuarios" as usuarios {
+  PK(id) : entero
+  nombre : texto
+  apellido : texto
+  email : texto  <<unico>>
+  password : texto
+  FK(rol) : texto
+  activo : booleano
+  telefono : texto
+  email_notificaciones : texto
+}
+
+entity "rol_usuario" as rol_usuario {
+  PK(codigo) : texto
+  descripcion : texto
+}
+
+entity "estudiante" as estudiante {
+  PK(id) : entero
+  FK(usuario_id) : entero  <<unico>>
+  FK(carrera_id) : entero
+  semestre : texto
+  expediente_codigo : texto  <<unico>>
+  creado_en : fecha-hora
+}
+
+entity "carrera" as carrera {
+  PK(id) : entero
+  nombre : texto  <<unico>>
+}
+
+entity "solicitud" as solicitud {
+  PK(id) : entero
+  FK(estudiante_id) : entero
+  FK(periodo_academico_id) : entero
+  titulo_tema : texto
+  FK(modalidad) : texto
+  fecha_registro : fecha-hora
+  FK(estado) : texto
+  observaciones : texto
+  motivo_suspension : texto
+  suspendido_en : fecha-hora
+  actualizado_en : fecha-hora
+  FK(creado_por) : entero
+  FK(actualizado_por) : entero
+  --
+  <<unico parcial>> (estudiante_id, periodo_academico_id)
+  solo para solicitudes en estado activo
+}
+
+entity "anteproyectos" as anteproyectos {
+  PK(id) : entero
+  FK(solicitud_id) : entero  <<unico>>
+  archivo_pdf : texto
+  fecha_envio : fecha
+  FK(estado) : texto
+  observaciones : texto
+  sha256_hash : texto
+  tamano_bytes : entero
+}
+
+entity "periodo_academico" as periodo {
+  PK(id) : entero
+  nombre : texto
+  tipo : texto
+  fecha_inicio : fecha
+  fecha_fin : fecha
+  activo : booleano
+  creado_en : fecha-hora
+}
+
+entity "modalidad" as modalidad {
+  PK(codigo) : texto
+  nombre : texto
+  nota_minima_aprobacion : decimal
+  peso_instructor : decimal
+  peso_jurado : decimal
+}
+
+entity "estado_solicitud" as est_sol {
+  PK(codigo) : texto
+}
+
+entity "estado_anteproyecto" as est_ant {
+  PK(codigo) : texto
+}
+
+usuarios "1" -- "0..1" estudiante
+carrera "1" -- "0..*" estudiante
+rol_usuario "1" -- "0..*" usuarios
+estudiante "1" -- "0..*" solicitud
+periodo "1" -- "0..*" solicitud
+modalidad "1" -- "0..*" solicitud
+est_sol "1" -- "0..*" solicitud
+solicitud "1" -- "0..1" anteproyectos
+est_ant "1" -- "0..*" anteproyectos
+usuarios "1" -- "0..*" solicitud : creado_por / actualizado_por
+@enduml

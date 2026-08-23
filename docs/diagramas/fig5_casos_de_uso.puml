@@ -1,0 +1,66 @@
+@startuml fig5_casos_de_uso
+!pragma layout smetana
+title Fig. 5 — Diagrama de Casos de Uso del Modulo
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+skinparam usecase {
+  BackgroundColor #FDFDFD
+  BorderColor #4A6FA5
+}
+skinparam actor {
+  BackgroundColor #FFF3D6
+  BorderColor #B08A2E
+}
+
+actor "Estudiante" as EST
+actor "Coordinador / Docente" as ADM
+actor "Sistema" as SYS
+
+rectangle "Modulo de Solicitudes y Anteproyectos" {
+  usecase "UC-01\nAutenticarse" as UC01
+  usecase "UC-02\nRegistrar solicitud" as UC02
+  usecase "UC-03\nCargar anteproyecto" as UC03
+  usecase "UC-04\nConsultar estado" as UC04
+  usecase "UC-05\nValidar PDF\n(formato y tamano)" as UC05
+  usecase "UC-06\nEnviar solicitud a revision" as UC06
+  usecase "UC-07\nVerificar integridad SHA-256" as UC07
+  usecase "UC-08\nRevisar solicitud\n(aprobar / rechazar)" as UC08
+  usecase "UC-09\nSuspender solicitud" as UC09
+}
+
+EST --> UC01
+EST --> UC02
+EST --> UC03
+EST --> UC04
+EST --> UC06
+ADM --> UC01
+ADM --> UC08
+ADM --> UC09
+SYS --> UC05
+SYS --> UC07
+
+UC02 ..> UC01 : <<include>>
+UC03 ..> UC01 : <<include>>
+UC03 ..> UC05 : <<include>>
+UC04 ..> UC01 : <<include>>
+UC06 ..> UC01 : <<include>>
+UC08 ..> UC01 : <<include>>
+UC09 ..> UC01 : <<include>>
+UC07 .> UC04 : <<extend>>
+
+note bottom of UC06
+  Requiere que el PDF ya este cargado
+  (SolicitudServiceImpl.enviarSolicitud)
+end note
+
+note bottom of UC09
+  Restringido al rol ADMIN
+  mediante @PreAuthorize
+end note
+
+note bottom of UC08
+  Restringido a los roles
+  ADMIN y DOCENTE
+end note
+@enduml

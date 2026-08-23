@@ -1,0 +1,81 @@
+@startchen fig2_modelo_conceptual
+title Fig. 2 — Modelo Conceptual (Entidad-Relacion, notacion Chen)
+skinparam dpi 150
+skinparam shadowing false
+
+entity Usuario {
+  nombre
+  apellido
+  correo
+  rol
+  activo
+}
+
+entity Estudiante {
+  semestre
+  expediente
+}
+
+entity Carrera {
+  nombre
+}
+
+entity Solicitud {
+  titulo del tema
+  fecha de registro
+  estado
+  observaciones
+}
+
+entity Anteproyecto {
+  archivo PDF
+  fecha de envio
+  estado
+  hash SHA256
+  tamano
+}
+
+entity PeriodoAcademico {
+  nombre
+  tipo
+  fecha de inicio
+  fecha de fin
+  activo
+}
+
+entity Modalidad {
+  nombre
+  nota minima
+}
+
+relationship Identifica {
+}
+relationship Cursa {
+}
+relationship Presenta {
+}
+relationship Adjunta {
+}
+relationship Corresponde {
+}
+relationship Sigue {
+}
+
+Usuario -1- Identifica
+Identifica -1- Estudiante
+
+Estudiante -N- Cursa
+Cursa -1- Carrera
+
+Estudiante -1- Presenta
+Presenta -N- Solicitud
+
+Solicitud -1- Adjunta
+Adjunta -1- Anteproyecto
+
+Solicitud -N- Corresponde
+Corresponde -1- PeriodoAcademico
+
+Solicitud -N- Sigue
+Sigue -1- Modalidad
+@endchen

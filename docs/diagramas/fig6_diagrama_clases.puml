@@ -1,0 +1,239 @@
+@startuml fig6_diagrama_clases
+!pragma layout smetana
+title Fig. 6 — Diagrama de Clases con Capa de Acceso a Datos (Repository/DAO)
+skinparam dpi 150
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #4A6FA5
+}
+skinparam package {
+  BackgroundColor #F6F8FC
+  BorderColor #7A94B8
+}
+
+package "Controller" #EFF7EF {
+  class SolicitudController {
+    - solicitudService : SolicitudService
+    + crear(estudianteId, datos) : Solicitud
+    + crearPorUsuario(usuarioId, datos) : ResponseEntity
+    + listarMisSolicitudes() : ResponseEntity
+    + listarPorUsuario(usuarioId) : ResponseEntity
+    + listarPorEstudiante(estudianteId) : List
+    + enviar(id) : Solicitud
+    + aprobar(id) : Solicitud
+    + rechazar(id) : Solicitud
+    + rechazarConObservacion(id, body) : ResponseEntity
+    + suspender(id, body) : ResponseEntity
+    + listar() : List
+    + obtener(id) : ResponseEntity
+  }
+  class AnteproyectoController {
+    - anteproyectoService : AnteproyectoService
+    + enviar(solicitudId, archivo) : ResponseEntity
+    + obtenerPorSolicitud(solicitudId) : ResponseEntity
+    + verPdf(solicitudId) : ResponseEntity
+    + verificar(solicitudId) : ResponseEntity
+    + aprobar(id, observaciones) : ResponseEntity
+    + rechazar(id, observaciones) : ResponseEntity
+  }
+  class EstadoTiempoRealController {
+    - estadoConsultaService : EstadoConsultaService
+    + estadoSolicitud(id) : ResponseEntity
+    + estadoBatch(solicitudIds) : ResponseEntity
+  }
+}
+
+package "Service" #F7F2FB {
+  interface SolicitudService {
+    + crearSolicitud(estudianteId, datos)
+    + crearSolicitudPorUsuario(usuarioId, datos)
+    + enviarSolicitud(solicitudId)
+    + aprobarSolicitud(solicitudId)
+    + rechazarSolicitud(solicitudId)
+    + rechazarConObservacion(solicitudId, obs)
+    + suspenderSolicitud(solicitudId, motivo)
+    + listarSolicitudes()
+    + listarPorEstudiante(estudianteId)
+    + listarPorUsuario(usuarioId)
+    + listarPorEmail(email)
+    + obtenerPorId(id)
+  }
+  class SolicitudServiceImpl {
+    + {static} TITULO_TEMA_MIN : int = 10
+    + {static} TITULO_TEMA_MAX : int = 200
+    - validarTituloTema(datos) : void
+    - notificarAdmins(mensaje) : void
+    - notificarEstudiante(solicitud, msg) : void
+  }
+  interface AnteproyectoService {
+    + enviarAnteproyecto(solicitudId, archivo)
+    + aprobarAnteproyecto(id, observaciones)
+    + rechazarAnteproyecto(id, observaciones)
+    + buscarPorSolicitud(solicitudId)
+    + verificarIntegridad(solicitudId)
+  }
+  class AnteproyectoServiceImpl {
+    + {static} TAMANO_MAXIMO_BYTES : long = 20 MB
+    - {static} FIRMA_PDF : byte[]
+    - validarArchivo(archivo) : void
+    - calcularSha256YGuardar(archivo, destino) : String
+  }
+  interface EstadoConsultaService {
+    + obtenerEstadoSolicitud(solicitudId) : Map
+    + obtenerEstadoBatch(solicitudIds) : Map
+  }
+  class EstadoConsultaServiceImpl
+}
+
+package "Repository" #FBF3F3 {
+  interface SolicitudRepository <<Repository>> {
+    + findAllWithEstudiante() : List
+    + findByEstudianteId(estudianteId) : List
+    + findByUsuarioId(usuarioId) : List
+    + findByIdWithEstudiante(id) : Optional
+    + findByEstudianteIdAndPeriodoId(estId, perId) : List
+    + countByEstado(estado) : long
+  }
+  interface AnteproyectoRepository <<Repository>> {
+    + findBySolicitudId(solicitudId) : Optional
+  }
+  interface EstudianteRepository <<Repository>> {
+    + findByUsuarioId(usuarioId) : Optional
+    + findByExpedienteCodigo(codigo) : Optional
+    + findByCarreraRefNombre(nombre) : List
+    + findByIdWithUsuario(id) : Optional
+  }
+  interface CarreraRepository <<Repository>> {
+    + findByNombre(nombre) : Optional
+  }
+  interface PeriodoAcademicoRepository <<Repository>> {
+    + findByActivoTrue() : Optional
+  }
+  interface UsuarioRepository <<Repository>> {
+    + findByEmail(email) : Optional
+    + findByRol(rol) : List
+  }
+}
+
+package "Entity" #FFFBF0 {
+  class Usuario <<Entity>> {
+    - id : Long
+    - nombre : String
+    - apellido : String
+    - email : String
+    - password : String
+    - rol : String
+    - activo : Boolean
+    - telefono : String
+  }
+  class Estudiante <<Entity>> {
+    - id : Long
+    - carreraRef : Carrera
+    - semestre : String
+    - expedienteCodigo : String
+    - creadoEn : LocalDateTime
+    + getCarrera() : String <<Transient>>
+  }
+  class Carrera <<Entity>> {
+    - id : Long
+    - nombre : String
+  }
+  class Solicitud <<Entity>> {
+    - id : Long
+    - tituloTema : String
+    - modalidad : String
+    - fechaRegistro : LocalDateTime
+    - estado : EstadoSolicitud
+    - observaciones : String
+    - motivoSuspension : String
+    - suspendidoEn : LocalDateTime
+    - actualizadoEn : LocalDateTime
+  }
+  class Anteproyecto <<Entity>> {
+    - id : Long
+    - archivoPdf : String
+    - fechaEnvio : LocalDate
+    - estado : String
+    - observaciones : String
+    - sha256Hash : String
+    - tamanoBytes : Long
+  }
+  class PeriodoAcademico <<Entity>> {
+    - id : Long
+    - nombre : String
+    - tipo : String
+    - fechaInicio : LocalDate
+    - fechaFin : LocalDate
+    - activo : Boolean
+  }
+  enum EstadoSolicitud {
+    CREADA
+    ENVIADA
+    APROBADA
+    RECHAZADA
+    SUSPENDIDA
+    .. asignados por otros modulos ..
+    TUTORIA
+    EVALUACION
+    CALIFICADA
+    COMPLETADA
+    + esSuspendible() : boolean
+  }
+}
+
+' Apilado vertical dentro de cada paquete para compactar el ancho
+SolicitudController -[hidden]down- AnteproyectoController
+AnteproyectoController -[hidden]down- EstadoTiempoRealController
+SolicitudService -[hidden]down- SolicitudServiceImpl
+SolicitudServiceImpl -[hidden]down- AnteproyectoService
+AnteproyectoService -[hidden]down- AnteproyectoServiceImpl
+AnteproyectoServiceImpl -[hidden]down- EstadoConsultaService
+EstadoConsultaService -[hidden]down- EstadoConsultaServiceImpl
+SolicitudRepository -[hidden]down- AnteproyectoRepository
+AnteproyectoRepository -[hidden]down- EstudianteRepository
+EstudianteRepository -[hidden]down- CarreraRepository
+CarreraRepository -[hidden]down- PeriodoAcademicoRepository
+PeriodoAcademicoRepository -[hidden]down- UsuarioRepository
+
+SolicitudServiceImpl ..|> SolicitudService
+AnteproyectoServiceImpl ..|> AnteproyectoService
+EstadoConsultaServiceImpl ..|> EstadoConsultaService
+
+SolicitudController --> SolicitudService
+AnteproyectoController --> AnteproyectoService
+EstadoTiempoRealController --> EstadoConsultaService
+
+SolicitudServiceImpl --> SolicitudRepository
+SolicitudServiceImpl --> EstudianteRepository
+SolicitudServiceImpl --> PeriodoAcademicoRepository
+SolicitudServiceImpl --> UsuarioRepository
+SolicitudServiceImpl --> AnteproyectoRepository
+AnteproyectoServiceImpl --> AnteproyectoRepository
+AnteproyectoServiceImpl --> SolicitudRepository
+EstadoConsultaServiceImpl --> SolicitudRepository
+EstadoConsultaServiceImpl --> AnteproyectoRepository
+
+SolicitudRepository ..> Solicitud
+AnteproyectoRepository ..> Anteproyecto
+EstudianteRepository ..> Estudiante
+CarreraRepository ..> Carrera
+PeriodoAcademicoRepository ..> PeriodoAcademico
+UsuarioRepository ..> Usuario
+
+Estudiante "0..*" --> "1" Usuario : usuario <<ManyToOne EAGER>>
+Estudiante "0..*" --> "1" Carrera : carreraRef <<ManyToOne LAZY>>
+Solicitud "0..*" --> "1" Estudiante : estudiante <<ManyToOne EAGER>>
+Solicitud "0..*" --> "1" PeriodoAcademico : periodoAcademico <<ManyToOne EAGER>>
+Solicitud "0..*" --> "1" Usuario : creadoPor / actualizadoPor <<ManyToOne LAZY>>
+Anteproyecto "1" --> "1" Solicitud : solicitud <<OneToOne>>
+Solicitud --> EstadoSolicitud : <<Enumerated STRING>>
+
+note as N1
+  <b>Nota de fidelidad:</b> el codigo NO define herencia entre
+  Usuario y Estudiante. Estudiante se asocia a Usuario mediante
+  @ManyToOne con restriccion UNIQUE sobre usuario_id, lo que
+  produce una relacion 1:1 por composicion, no por generalizacion.
+end note
+N1 .. Estudiante
+@enduml

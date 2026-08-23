@@ -1,0 +1,93 @@
+@startuml fig1_arquitectura
+!pragma layout smetana
+title Fig. 1 — Arquitectura del Modulo de Solicitudes y Anteproyectos
+skinparam dpi 150
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #FDFDFD
+  BorderColor #555555
+}
+skinparam package {
+  BackgroundColor #F4F7FB
+  BorderColor #7A94B8
+}
+
+package "Cliente — Angular 21 (standalone)" #EFF5FB {
+  rectangle "RegistrarSolicitudComponent" as C1
+  rectangle "CargarAnteproyectoComponent" as C2
+  rectangle "ListarSolicitudesComponent" as C3
+  rectangle "SolicitudService" as S1
+  rectangle "AnteproyectoService" as S2
+  rectangle "EstadoService\n(polling 15 s)" as S3
+  rectangle "authInterceptor\n<<HttpInterceptorFn>>\nanade Bearer <token>" as INT #FFF3D6
+  rectangle "authGuard\n<<CanActivateFn>>" as GRD #FFF3D6
+}
+
+package "API REST — Spring Boot 3.2.1 (puerto 8090)" #EFF7EF {
+  rectangle "JwtAuthenticationFilter\n<<OncePerRequestFilter>>" as JWT #FFF3D6
+  rectangle "SolicitudController\n/api/solicitudes" as CT1
+  rectangle "AnteproyectoController\n/api/anteproyectos" as CT2
+  rectangle "EstadoTiempoRealController\n/api/estado" as CT3
+  rectangle "GlobalExceptionHandler\n<<RestControllerAdvice>>" as GEH
+}
+
+package "Capa de Servicio" #F7F2FB {
+  rectangle "SolicitudService\nSolicitudServiceImpl" as SV1
+  rectangle "AnteproyectoService\nAnteproyectoServiceImpl" as SV2
+  rectangle "EstadoConsultaService\nEstadoConsultaServiceImpl" as SV3
+}
+
+package "Capa de Acceso a Datos <<Repository>>" #FBF3F3 {
+  rectangle "SolicitudRepository" as R1
+  rectangle "AnteproyectoRepository" as R2
+  rectangle "EstudianteRepository" as R3
+  rectangle "PeriodoAcademicoRepository" as R4
+  rectangle "UsuarioRepository" as R5
+}
+
+package "Repositorios de otros modulos\n(solo lectura)" #EDEDED {
+  rectangle "CronogramaRepository" as X1
+  rectangle "EvaluacionRepository" as X2
+  rectangle "ActaRepository" as X3
+}
+
+database "PostgreSQL 18\nPresustentacionesAWPS" as DB #E8F0F8
+
+C1 --> S1
+C2 --> S2
+C2 --> S1
+C3 --> S1
+C3 --> S3
+S1 ..> INT
+S2 ..> INT
+S3 ..> INT
+GRD ..> C3 : protege rutas
+INT --> JWT : HTTPS/JSON
+JWT --> CT1
+JWT --> CT2
+JWT --> CT3
+CT1 --> SV1
+CT2 --> SV2
+CT3 --> SV3
+CT1 ..> GEH
+CT2 ..> GEH
+SV1 --> R1
+SV1 --> R3
+SV1 --> R4
+SV1 --> R5
+SV2 --> R2
+SV2 --> R1
+SV3 --> R1
+SV3 --> R2
+SV3 --> X1
+SV3 --> X2
+SV3 --> X3
+R1 --> DB
+R2 --> DB
+R3 --> DB
+R4 --> DB
+R5 --> DB
+X1 --> DB
+X2 --> DB
+X3 --> DB
+@enduml

@@ -1,0 +1,100 @@
+@startuml fig9_ds03_consulta_estado
+title Fig. 9 — DS-03: Consulta de estado con actualizacion automatica (RF-03)
+skinparam dpi 150
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #FDFDFD
+  BorderColor #4A6FA5
+}
+skinparam database {
+  BackgroundColor #E8F0F8
+  BorderColor #2F5D8A
+}
+
+actor "Estudiante" as EST
+participant "ListarSolicitudes\nComponent" as COMP
+participant "EstadoService\n(Angular)" as NGSVC
+participant "EstadoTiempoReal\nController" as CTRL
+participant "EstadoConsulta\nServiceImpl" as SVC
+participant "SolicitudRepository" as R1
+participant "AnteproyectoRepository" as R2
+box "Repositorios de otros modulos (solo lectura)" #EDEDED
+  participant "CronogramaRepository" as R3
+  participant "EvaluacionRepository" as R4
+  participant "ActaRepository" as R5
+end box
+database "PostgreSQL" as DB
+
+EST -> COMP : abre la lista de solicitudes
+activate COMP
+COMP -> COMP : ngOnInit() -> iniciarPolling()
+COMP -> NGSVC : pollingEstado(solicitudId, 15000)
+activate NGSVC
+note right of NGSVC
+  timer(0, 15000) emite cada 15 s.
+  distinctUntilChanged evita repintar
+  cuando el estado no ha cambiado.
+  El sondeo se detiene si no hay token.
+end note
+
+loop cada 15 segundos, mientras la solicitud este en un estado activo
+  NGSVC -> NGSVC : comprueba que exista token en el cliente
+  NGSVC -> CTRL : GET /api/estado/solicitud/{id}
+  activate CTRL
+
+  CTRL -> SVC : obtenerEstadoSolicitud(solicitudId)
+  activate SVC
+  note right of CTRL
+    El controlador NO accede a repositorios:
+    delega toda la consulta en el servicio
+    (Controller -> Service -> Repository)
+  end note
+
+  SVC -> R1 : findById(solicitudId)
+  activate R1
+  R1 -> DB : consulta de la solicitud
+  DB --> R1 : Solicitud
+  R1 --> SVC : Optional<Solicitud>
+  deactivate R1
+
+  SVC -> R2 : findBySolicitudId(solicitudId)
+  activate R2
+  R2 -> DB : consulta del anteproyecto
+  DB --> R2 : Anteproyecto
+  R2 --> SVC : Optional<Anteproyecto>
+  deactivate R2
+
+  SVC -> R3 : findBySolicitudId(solicitudId)
+  R3 --> SVC : Optional<Cronograma>
+  SVC -> R4 : findBySolicitudId(solicitudId)
+  R4 --> SVC : Optional<Evaluacion>
+  SVC -> R5 : findBySolicitudId(solicitudId)
+  R5 --> SVC : Optional<Acta>
+
+  SVC -> SVC : compone el mapa de estado
+  note right of SVC
+    Solo se incluyen las claves de las etapas
+    que ya existen para esa solicitud.
+    Siempre se anaden actaGenerada y timestamp.
+  end note
+  SVC --> CTRL : Map con el estado agregado
+  deactivate SVC
+
+  CTRL --> NGSVC : 200 OK (JSON)
+  deactivate CTRL
+
+  alt el estado recibido difiere del mostrado
+    NGSVC --> COMP : EstadoSolicitudDetalle
+    COMP -> COMP : actualiza la fila de la solicitud
+    COMP --> EST : nuevo estado visible (retraso maximo 15 s)
+  else el estado no ha cambiado
+    NGSVC -> NGSVC : distinctUntilChanged descarta la emision
+  end
+end
+
+EST -> COMP : abandona la vista
+COMP -> COMP : ngOnDestroy() -> cancela las suscripciones
+deactivate NGSVC
+deactivate COMP
+@enduml
