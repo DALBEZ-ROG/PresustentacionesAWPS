@@ -85,9 +85,15 @@ public class SecurityConfig {
         return authProvider;
     }
 
+    /**
+     * RNF Seguridad › Confidencialidad: BCrypt con factor de costo 12.
+     * El constructor sin argumento aplica costo 10, por debajo de lo comprometido.
+     */
+    public static final int BCRYPT_COSTO = 12;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(BCRYPT_COSTO);
     }
 
     @Bean
