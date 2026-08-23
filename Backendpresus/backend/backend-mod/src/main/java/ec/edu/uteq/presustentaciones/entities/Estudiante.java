@@ -1,6 +1,7 @@
 package ec.edu.uteq.presustentaciones.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties; // IMPORTANTE: Importar esto
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,8 +28,15 @@ public class Estudiante {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Usuario usuario;
 
-    @Column(name = "carrera", nullable = false, length = 180)
-    private String carrera;
+    /**
+     * Carrera del estudiante, normalizada como referencia al catálogo
+     * {@link Carrera}. Carga diferida: las consultas que serializan estudiantes
+     * en lote la traen con {@code JOIN FETCH} para no incurrir en N+1.
+     */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "carrera_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private Carrera carreraRef;
 
     @Column(name = "semestre", length = 30)
     private String semestre;
@@ -42,5 +50,17 @@ public class Estudiante {
     @PrePersist
     protected void onCreate() {
         creadoEn = LocalDateTime.now();
+    }
+
+    /**
+     * Nombre de la carrera, derivado del catálogo. Es una propiedad de solo
+     * lectura: la normalización no cambia el contrato hacia los consumidores,
+     * que siguen recibiendo {@code carrera} como una cadena, igual que cuando
+     * el dato era texto libre en la tabla.
+     */
+    @Transient
+    @JsonProperty("carrera")
+    public String getCarrera() {
+        return carreraRef != null ? carreraRef.getNombre() : null;
     }
 }

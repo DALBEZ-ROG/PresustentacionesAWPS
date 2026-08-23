@@ -1,8 +1,10 @@
 package ec.edu.uteq.presustentaciones.config;
 
+import ec.edu.uteq.presustentaciones.entities.Carrera;
 import ec.edu.uteq.presustentaciones.entities.Docente;
 import ec.edu.uteq.presustentaciones.entities.Estudiante;
 import ec.edu.uteq.presustentaciones.entities.Usuario;
+import ec.edu.uteq.presustentaciones.repositories.CarreraRepository;
 import ec.edu.uteq.presustentaciones.repositories.DocenteRepository;
 import ec.edu.uteq.presustentaciones.repositories.EstudianteRepository;
 import ec.edu.uteq.presustentaciones.repositories.UsuarioRepository;
@@ -24,6 +26,7 @@ public class DataInitializer implements ApplicationRunner {
     private final UsuarioRepository usuarioRepository;
     private final DocenteRepository docenteRepository;
     private final EstudianteRepository estudianteRepository;
+    private final CarreraRepository carreraRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -87,10 +90,16 @@ public class DataInitializer implements ApplicationRunner {
     private void crearEstudiante(Usuario usuario, String carrera, String semestre) {
         Estudiante e = Estudiante.builder()
                 .usuario(usuario)
-                .carrera(carrera)
+                .carreraRef(resolverCarrera(carrera))
                 .semestre(semestre)
                 .creadoEn(LocalDateTime.now())
                 .build();
         estudianteRepository.save(e);
+    }
+
+    /** Resuelve la carrera en el catálogo y la da de alta si aún no existe. */
+    private Carrera resolverCarrera(String nombre) {
+        return carreraRepository.findByNombre(nombre)
+                .orElseGet(() -> carreraRepository.save(Carrera.builder().nombre(nombre).build()));
     }
 }

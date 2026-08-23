@@ -15,8 +15,9 @@ public interface EstudianteRepository extends JpaRepository<Estudiante, Long> {
     
     Optional<Estudiante> findByUsuarioId(Long usuarioId);
     
-    List<Estudiante> findByCarrera(String carrera);
-    
-    @Query("SELECT e FROM Estudiante e JOIN FETCH e.usuario WHERE e.id = :id")
+    /** Estudiantes de una carrera, resuelta por su nombre en el catálogo. */
+    List<Estudiante> findByCarreraRefNombre(String nombre);
+
+    @Query("SELECT e FROM Estudiante e JOIN FETCH e.usuario JOIN FETCH e.carreraRef WHERE e.id = :id")
     Optional<Estudiante> findByIdWithUsuario(Long id);
 }
