@@ -59,3 +59,6 @@ INSERT INTO rubricas (id, nombre, descripcion, puntaje_maximo) VALUES (1, 'Rúbr
 INSERT INTO criterios_rubrica (rubrica_id, nombre, descripcion, ponderacion, orden, escala) VALUES (1, 'Propuesta y Objetivos', 'Claridad y pertinencia de la propuesta', 33.33, 1, 100) ON CONFLICT DO NOTHING;
 INSERT INTO criterios_rubrica (rubrica_id, nombre, descripcion, ponderacion, orden, escala) VALUES (1, 'Documento Escrito', 'Calidad del documento técnico', 33.33, 2, 100) ON CONFLICT DO NOTHING;
 INSERT INTO criterios_rubrica (rubrica_id, nombre, descripcion, ponderacion, orden, escala) VALUES (1, 'Exposición Oral', 'Dominio del tema y capacidad de defensa', 33.34, 3, 100) ON CONFLICT DO NOTHING;
+
+-- Carreras de la facultad
+INSERT INTO carrera (nombre) VALUES ('Ingeniería en Software') ON CONFLICT (nombre) DO NOTHING;

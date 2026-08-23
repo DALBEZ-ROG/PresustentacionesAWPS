@@ -65,10 +65,15 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email_notificaciones VARCHAR(180)
 );
 
+CREATE TABLE IF NOT EXISTS carrera (
+    id BIGSERIAL PRIMARY KEY,
+    nombre VARCHAR(180) NOT NULL UNIQUE
+);
+
 CREATE TABLE IF NOT EXISTS estudiante (
     id BIGSERIAL PRIMARY KEY,
     usuario_id BIGINT NOT NULL UNIQUE REFERENCES usuarios(id),
-    carrera VARCHAR(180) NOT NULL,
+    carrera_id BIGINT NOT NULL REFERENCES carrera(id),
     semestre VARCHAR(30),
     expediente_codigo VARCHAR(60) UNIQUE,
     creado_en TIMESTAMP NOT NULL DEFAULT NOW()
