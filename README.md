@@ -149,7 +149,7 @@ Se regeneran desde el `.puml` con PlantUML; la fuente es lo que se edita.
 ## Convenciones para contribuir
 
 Las convenciones de código, el flujo de migraciones y las reglas de las pruebas
-están en [`AGENTS.md`](AGENTS.md).
+están en [`CLAUDE.md`](CLAUDE.md).
 
 Dos reglas que conviene no saltarse:
 

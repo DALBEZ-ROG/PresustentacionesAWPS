@@ -1,4 +1,8 @@
-# AGENTS.md - Sistema de Pre-Sustentaciones UTEQ
+# CLAUDE.md — Sistema de Pre-Sustentaciones UTEQ
+
+> Instrucciones del proyecto. Claude Code carga este archivo automáticamente al
+> iniciar la sesión, así que lo que esté aquí se aplica sin tener que repetirlo.
+> Si una convención cambia, actualízala aquí y no en el chat.
 
 ## Descripción del Proyecto
 
