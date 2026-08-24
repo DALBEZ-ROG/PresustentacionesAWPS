@@ -114,6 +114,13 @@ El informe de cobertura queda en `target/site/jacoco/index.html`.
 | `SolicitudServiceImpl` | 98,6 % |
 | `AnteproyectoServiceImpl` | 93,5 % |
 
+En el frontend:
+
+```bash
+cd frontendpresus
+npm test              # 2 pruebas (Vitest)
+```
+
 ---
 
 ## Documentación

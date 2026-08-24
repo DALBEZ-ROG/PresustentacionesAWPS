@@ -1,10 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
+/**
+ * `App` es solo el contenedor raíz: monta el `<router-outlet>` donde el enrutado
+ * inserta el login o el dashboard. No tiene título ni contenido propio, así que
+ * es lo único que tiene sentido comprobar aquí.
+ */
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([])],
     }).compileComponents();
   });
 
@@ -14,10 +21,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should render the router outlet', async () => {
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, presustentaciones-frontend');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
   });
 });
