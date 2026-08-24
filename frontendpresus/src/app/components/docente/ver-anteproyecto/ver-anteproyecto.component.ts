@@ -46,7 +46,14 @@ export class VerAnteproyectoComponent implements OnInit {
         this.cargando = true;
         this.error = '';
         this.anteproyectoService.obtenerPorSolicitud(this.solicitudId).subscribe({
-            next: (data) => { this.anteproyecto = data; this.cargando = false; this.cdr.markForCheck(); },
+            next: (data) => {
+                // El endpoint responde 200 con cuerpo vacío cuando la solicitud
+                // todavía no tiene anteproyecto; sin esto la pantalla queda en blanco.
+                this.anteproyecto = data;
+                if (!data) this.error = 'Aún no se ha subido el anteproyecto de esta solicitud.';
+                this.cargando = false;
+                this.cdr.markForCheck();
+            },
             error: (err) => {
                 this.error = err.status === 404
                     ? 'El estudiante aún no ha subido el anteproyecto.'

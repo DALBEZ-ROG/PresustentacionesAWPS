@@ -107,6 +107,11 @@ export class ListarSolicitudesComponent implements OnInit, OnDestroy {
 
     cerrarModal(): void { this.modalObs = null; }
 
+    /** El PDF solo existe a partir de que la solicitud se envía a revisión. */
+    tieneAnteproyecto(estado: string): boolean {
+        return estado !== 'CREADA';
+    }
+
     esEstudiante(): boolean { return this.authService.getRole() === 'ESTUDIANTE'; }
     esAdmin(): boolean { return ['ADMIN', 'DOCENTE'].includes(this.authService.getRole()); }
 

@@ -82,6 +82,13 @@
                         title="Enviar a revisión (requiere PDF)">
                   <i class="bi bi-send"></i> Enviar
                 </button>
+                <!-- Revisar el anteproyecto ya enviado (RF-02) -->
+                <a class="btn-ac btn-ver-pdf"
+                   *ngIf="tieneAnteproyecto(s.estado)"
+                   [routerLink]="['/dashboard/docente/anteproyecto', s.id]"
+                   title="Ver el anteproyecto que subiste">
+                  <i class="bi bi-file-earmark-pdf"></i> Ver PDF
+                </a>
                 <!-- Suspension badge -->
                 <span *ngIf="s.estado==='SUSPENDIDA'" class="badge badge-suspendida" [title]="s.motivoSuspension || 'Suspendido'">Suspendido</span>
               </ng-container>
