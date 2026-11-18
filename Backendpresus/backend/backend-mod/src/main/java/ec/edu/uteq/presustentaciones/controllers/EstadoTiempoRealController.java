@@ -30,7 +30,11 @@ public class EstadoTiempoRealController {
      */
     @GetMapping("/solicitud/{id}")
     public ResponseEntity<Map<String, Object>> estadoSolicitud(@PathVariable Long id) {
-        return ResponseEntity.ok(estadoConsultaService.obtenerEstadoSolicitud(id));
+        Map<String, Object> estado = estadoConsultaService.obtenerEstadoSolicitud(id);
+        if (!estado.containsKey("solicitudId")) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(estado);
     }
 
     /**

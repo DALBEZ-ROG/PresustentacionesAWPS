@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://uteq.edu.ec/presustentaciones/estado"
+           targetNamespace="http://uteq.edu.ec/presustentaciones/estado"
+           elementFormDefault="qualified">
+
+    <xs:element name="ConsultarEstadoSolicitudRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="solicitudId" type="xs:long"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="ConsultarEstadoSolicitudResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="solicitudId" type="xs:long"/>
+                <xs:element name="solicitudEstado" type="xs:string"/>
+                <xs:element name="anteproyectoEstado" type="xs:string" minOccurs="0"/>
+                <xs:element name="anteproyectoSha256" type="xs:string" minOccurs="0"/>
+                <xs:element name="anteproyectoIntegridadVerificada" type="xs:boolean" minOccurs="0"/>
+                <xs:element name="cronogramaFecha" type="xs:string" minOccurs="0"/>
+                <xs:element name="cronogramaSala" type="xs:string" minOccurs="0"/>
+                <xs:element name="cronogramaEstado" type="xs:string" minOccurs="0"/>
+                <xs:element name="evaluacionNotaInstructor" type="xs:double" minOccurs="0"/>
+                <xs:element name="evaluacionNotaJurado" type="xs:double" minOccurs="0"/>
+                <xs:element name="actaGenerada" type="xs:boolean"/>
+                <xs:element name="actaFirmasCompletadas" type="xs:long" minOccurs="0"/>
+                <xs:element name="actaFirmasRequeridas" type="xs:int" minOccurs="0"/>
+                <xs:element name="actaCompleta" type="xs:boolean" minOccurs="0"/>
+                <xs:element name="timestamp" type="xs:long"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

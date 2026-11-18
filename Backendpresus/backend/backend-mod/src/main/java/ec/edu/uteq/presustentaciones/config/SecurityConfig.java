@@ -4,6 +4,7 @@ import ec.edu.uteq.presustentaciones.security.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -51,6 +52,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/rubrica-evaluacion/**").authenticated()
                         .requestMatchers("/api/reportes/**").authenticated()
                         .requestMatchers("/api/estado/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/ws/*.wsdl").permitAll()
+                        .requestMatchers("/ws/**").authenticated()
                         .requestMatchers("/api/jurados/**").authenticated()
                         .requestMatchers("/api/jurados/**").authenticated()
                         .requestMatchers("/api/tutores/**").authenticated()
