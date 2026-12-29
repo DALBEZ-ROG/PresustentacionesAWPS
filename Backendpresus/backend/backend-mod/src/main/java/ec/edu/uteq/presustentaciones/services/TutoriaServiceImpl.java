@@ -24,6 +24,16 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class TutoriaServiceImpl implements TutoriaService {
 
+    /** Una tutoría se completa cuando sus tres fases están aprobadas. */
+    private static final int TOTAL_FASES = 3;
+
+    private static final String FASE_PENDIENTE_ESTUDIANTE = "PENDIENTE_ESTUDIANTE";
+    private static final String FASE_PENDIENTE_TUTOR = "PENDIENTE_TUTOR";
+    private static final String FASE_APROBADA = "APROBADA";
+    private static final String TUTORIA_COMPLETADA = "COMPLETADA";
+
+    private static final long TAMANO_MAXIMO_PDF_BYTES = 10L * 1024 * 1024;
+
     private final TutorRepository tutorRepository;
     private final TutoriaFaseRepository tutoriaFaseRepository;
     private final TutoriaMensajeRepository tutoriaMensajeRepository;
@@ -78,14 +88,14 @@ public class TutoriaServiceImpl implements TutoriaService {
         }
 
         long totalFases = tutoriaFaseRepository.countByTutorId(tutorId);
-        if (totalFases >= 3) {
+        if (totalFases >= TOTAL_FASES) {
             throw new RuntimeException("No se pueden crear más de 3 fases de revisión");
         }
 
         if (totalFases > 0) {
             List<TutoriaFase> fases = tutoriaFaseRepository.findByTutorIdOrderByNumeroFaseAsc(tutorId);
             TutoriaFase ultima = fases.get(fases.size() - 1);
-            if (!"APROBADA".equals(ultima.getEstado())) {
+            if (!FASE_APROBADA.equals(ultima.getEstado())) {
                 throw new RuntimeException("Debes aprobar la fase actual antes de crear una nueva");
             }
         }
@@ -93,7 +103,7 @@ public class TutoriaServiceImpl implements TutoriaService {
         TutoriaFase fase = TutoriaFase.builder()
                 .tutor(tutor)
                 .numeroFase((int) totalFases + 1)
-                .estado("PENDIENTE_ESTUDIANTE")
+                .estado(FASE_PENDIENTE_ESTUDIANTE)
                 .build();
         fase = tutoriaFaseRepository.save(fase);
 
@@ -142,7 +152,7 @@ public class TutoriaServiceImpl implements TutoriaService {
             throw new RuntimeException("No puedes subir más archivos. Este tema ha sido suspendido por: " + solicitud.getMotivoSuspension());
         }
 
-        if (!"PENDIENTE_ESTUDIANTE".equals(fase.getEstado())) {
+        if (!FASE_PENDIENTE_ESTUDIANTE.equals(fase.getEstado())) {
             throw new RuntimeException("Solo puedes subir el PDF cuando el tutor ha enviado observaciones");
         }
 
@@ -150,7 +160,7 @@ public class TutoriaServiceImpl implements TutoriaService {
         if (contentType == null || !contentType.equals("application/pdf")) {
             throw new RuntimeException("Solo se permiten archivos PDF");
         }
-        if (archivo.getSize() > 10L * 1024 * 1024) {
+        if (archivo.getSize() > TAMANO_MAXIMO_PDF_BYTES) {
             throw new RuntimeException("El archivo no puede superar los 10 MB");
         }
 
@@ -164,7 +174,7 @@ public class TutoriaServiceImpl implements TutoriaService {
         fase.setArchivoPdfEstudiante(nombreArchivo);
         fase.setSha256Pdf(sha256);
         fase.setTamanoPdfBytes(archivo.getSize());
-        fase.setEstado("PENDIENTE_TUTOR");
+        fase.setEstado(FASE_PENDIENTE_TUTOR);
         fase = tutoriaFaseRepository.save(fase);
 
         Usuario estudiante = usuarioRepository.findById(estudianteUsuarioId)
@@ -206,7 +216,7 @@ public class TutoriaServiceImpl implements TutoriaService {
             throw new RuntimeException("No autorizado");
         }
 
-        if (!"PENDIENTE_TUTOR".equals(fase.getEstado())) {
+        if (!FASE_PENDIENTE_TUTOR.equals(fase.getEstado())) {
             throw new RuntimeException("No puedes aprobar una fase sin correcciones del estudiante");
         }
 
@@ -214,7 +224,7 @@ public class TutoriaServiceImpl implements TutoriaService {
             throw new RuntimeException("No existe un PDF del estudiante para aprobar");
         }
 
-        fase.setEstado("APROBADA");
+        fase.setEstado(FASE_APROBADA);
         fase.setFechaAprobacion(LocalDateTime.now());
         fase = tutoriaFaseRepository.save(fase);
 
@@ -233,10 +243,10 @@ public class TutoriaServiceImpl implements TutoriaService {
         // Si las 3 fases están APROBADAS, marcar tutor como COMPLETADA y actualizar el Anteproyecto
         Long tutorId = fase.getTutor().getId();
         long totalFases = tutoriaFaseRepository.countByTutorId(tutorId);
-        long fasesAprobadas = tutoriaFaseRepository.countByTutorIdAndEstado(tutorId, "APROBADA");
+        long fasesAprobadas = tutoriaFaseRepository.countByTutorIdAndEstado(tutorId, FASE_APROBADA);
         if (totalFases == 3 && fasesAprobadas == 3) {
             Tutor tutor = fase.getTutor();
-            tutor.setEstado("COMPLETADA");
+            tutor.setEstado(TUTORIA_COMPLETADA);
             tutorRepository.save(tutor);
 
             // Reemplazar el PDF del Anteproyecto con el PDF final aprobado de la Fase 3
@@ -387,7 +397,7 @@ public class TutoriaServiceImpl implements TutoriaService {
                         .countByFaseIdAndLeidoFalseAndRemitenteIdNot(fase.getId(), usuarioId))
                 .sum();
 
-        long fasesAprobadas = tutoriaFaseRepository.countByTutorIdAndEstado(tutorId, "APROBADA");
+        long fasesAprobadas = tutoriaFaseRepository.countByTutorIdAndEstado(tutorId, FASE_APROBADA);
 
         Solicitud solicitud = tutor.getSolicitud();
         String nombreEstudiante = solicitud.getEstudiante().getUsuario().getNombre()
