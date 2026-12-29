@@ -21,7 +21,7 @@ public class ObservacionesController {
             ObservacionesSolicitudDTO obs = rubricaEvaluacionService.obtenerObservacionesSolicitud(solicitudId);
             return ResponseEntity.ok(obs);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 }

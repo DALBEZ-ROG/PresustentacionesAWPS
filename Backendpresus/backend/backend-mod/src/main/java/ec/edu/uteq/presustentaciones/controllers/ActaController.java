@@ -27,7 +27,7 @@ public class ActaController {
             Acta acta = actaService.generarActa(solicitudId);
             return ResponseEntity.ok(acta);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -43,7 +43,7 @@ public class ActaController {
             Acta acta = actaService.firmarActa(actaId, rol);
             return ResponseEntity.ok(acta);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 

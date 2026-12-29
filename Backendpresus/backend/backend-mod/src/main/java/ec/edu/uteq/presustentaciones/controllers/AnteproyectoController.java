@@ -69,7 +69,7 @@ public class AnteproyectoController {
                               : "⚠ Advertencia: el archivo puede haber sido modificado."
             ));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequestObject(e);
         }
     }
 

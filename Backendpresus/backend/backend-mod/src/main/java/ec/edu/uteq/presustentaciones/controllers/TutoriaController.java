@@ -33,7 +33,7 @@ public class TutoriaController {
             List<TutoriaResumenDTO> resultado = tutoriaService.obtenerTutoriasEstudiante(usuarioId);
             return ResponseEntity.ok(resultado);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -43,7 +43,7 @@ public class TutoriaController {
             List<TutoriaResumenDTO> resultado = tutoriaService.obtenerTutoriasDocente(usuarioId);
             return ResponseEntity.ok(resultado);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -56,7 +56,7 @@ public class TutoriaController {
             TutoriaResumenDTO resumen = tutoriaService.obtenerResumen(tutorId, usuarioId);
             return ResponseEntity.ok(resumen);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -66,7 +66,7 @@ public class TutoriaController {
             List<TutoriaFaseDTO> fases = tutoriaService.obtenerFases(tutorId);
             return ResponseEntity.ok(fases);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -80,7 +80,7 @@ public class TutoriaController {
             TutoriaFaseDTO fase = tutoriaService.crearFaseConObservacion(tutorId, tutorUsuarioId, observacion);
             return ResponseEntity.ok(fase);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -92,7 +92,7 @@ public class TutoriaController {
             TutoriaFaseDTO fase = tutoriaService.subirPdfCorregido(faseId, archivo, estudianteUsuarioId);
             return ResponseEntity.ok(fase);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -104,7 +104,7 @@ public class TutoriaController {
             TutoriaFaseDTO fase = tutoriaService.aprobarFase(faseId, tutorUsuarioId, comentario);
             return ResponseEntity.ok(fase);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -117,7 +117,7 @@ public class TutoriaController {
                     faseId, remitenteId, request.getContenido(), request.getTipo());
             return ResponseEntity.ok(mensaje);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -128,7 +128,7 @@ public class TutoriaController {
             tutoriaService.marcarMensajesLeidos(faseId, usuarioId);
             return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -144,7 +144,7 @@ public class TutoriaController {
                             "inline; filename=\"" + resource.getFilename() + "\"")
                     .body(resource);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 }

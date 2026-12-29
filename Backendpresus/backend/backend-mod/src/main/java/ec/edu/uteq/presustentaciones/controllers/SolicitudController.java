@@ -31,7 +31,7 @@ public class SolicitudController {
         try {
             return ResponseEntity.ok(solicitudService.crearSolicitudPorUsuario(usuarioId, datos));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -86,7 +86,7 @@ public class SolicitudController {
             String observacion = body.getOrDefault("observacion", "");
             return ResponseEntity.ok(solicitudService.rechazarConObservacion(id, observacion));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -99,7 +99,7 @@ public class SolicitudController {
             String motivo = body.get("motivo");
             return ResponseEntity.ok(solicitudService.suspenderSolicitud(id, motivo));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 

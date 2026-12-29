@@ -36,7 +36,7 @@ public class EvaluacionController {
                     observaciones);
             return ResponseEntity.ok(e);
         } catch (RuntimeException ex) {
-            return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+            return ControllerErrorResponse.badRequest(ex);
         }
     }
 
