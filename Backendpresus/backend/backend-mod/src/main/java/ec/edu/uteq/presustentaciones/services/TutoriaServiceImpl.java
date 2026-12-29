@@ -207,86 +207,91 @@ public class TutoriaServiceImpl implements TutoriaService {
     @Override
     @Transactional
     public TutoriaFaseDTO aprobarFase(Long faseId, Long tutorUsuarioId, String comentario) {
-        TutoriaFase fase = tutoriaFaseRepository.findById(faseId)
-                .orElseThrow(() -> new RuntimeException("Fase no encontrada"));
+        TutoriaFase fase = buscarFase(faseId);
+        validarAprobacion(fase, tutorUsuarioId);
 
-        if (!fase.getTutor().getDocente().getUsuario().getId().equals(tutorUsuarioId)) {
-            throw new RuntimeException("No autorizado");
-        }
-
-        if (!FASE_PENDIENTE_TUTOR.equals(fase.getEstado())) {
-            throw new RuntimeException("No puedes aprobar una fase sin correcciones del estudiante");
-        }
-
-        if (fase.getArchivoPdfEstudiante() == null) {
-            throw new RuntimeException("No existe un PDF del estudiante para aprobar");
-        }
-
-        fase.setEstado(FASE_APROBADA);
-        fase.setFechaAprobacion(LocalDateTime.now());
-        fase = tutoriaFaseRepository.save(fase);
+        fase = marcarAprobada(fase);
 
         Usuario tutorUsuario = usuarioRepository.findById(tutorUsuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario tutor no encontrado"));
+        registrarMensaje(fase, tutorUsuario,
+                comentario != null && !comentario.isBlank() ? comentario : "Fase aprobada.", "APROBACION");
 
-        TutoriaMensaje mensajeAprobacion = TutoriaMensaje.builder()
-                .fase(fase)
-                .remitente(tutorUsuario)
-                .contenido(comentario != null && !comentario.isBlank() ? comentario : "Fase aprobada.")
-                .tipo("APROBACION")
-                .leido(false)
-                .build();
-        tutoriaMensajeRepository.save(mensajeAprobacion);
+        boolean tutoriaCompletada = todasLasFasesAprobadas(fase.getTutor().getId());
+        if (tutoriaCompletada) {
+            completarTutoria(fase.getTutor());
+        }
+        notificarAprobacionAlEstudiante(fase, tutorUsuario, tutoriaCompletada);
 
-        // Si las 3 fases están APROBADAS, marcar tutor como COMPLETADA y actualizar el Anteproyecto
-        Long tutorId = fase.getTutor().getId();
+        return mapFaseConMensajes(fase);
+    }
+
+    private void validarAprobacion(TutoriaFase fase, Long tutorUsuarioId) {
+        if (!fase.getTutor().getDocente().getUsuario().getId().equals(tutorUsuarioId)) {
+            throw new RuntimeException("No autorizado");
+        }
+        if (!FASE_PENDIENTE_TUTOR.equals(fase.getEstado())) {
+            throw new RuntimeException("No puedes aprobar una fase sin correcciones del estudiante");
+        }
+        if (fase.getArchivoPdfEstudiante() == null) {
+            throw new RuntimeException("No existe un PDF del estudiante para aprobar");
+        }
+    }
+
+    private TutoriaFase marcarAprobada(TutoriaFase fase) {
+        fase.setEstado(FASE_APROBADA);
+        fase.setFechaAprobacion(LocalDateTime.now());
+        return tutoriaFaseRepository.save(fase);
+    }
+
+    private boolean todasLasFasesAprobadas(Long tutorId) {
         long totalFases = tutoriaFaseRepository.countByTutorId(tutorId);
         long fasesAprobadas = tutoriaFaseRepository.countByTutorIdAndEstado(tutorId, FASE_APROBADA);
-        if (totalFases == 3 && fasesAprobadas == 3) {
-            Tutor tutor = fase.getTutor();
-            tutor.setEstado(TUTORIA_COMPLETADA);
-            tutorRepository.save(tutor);
+        return totalFases == TOTAL_FASES && fasesAprobadas == TOTAL_FASES;
+    }
 
-            // Reemplazar el PDF del Anteproyecto con el PDF final aprobado de la Fase 3
-            TutoriaFase fase3 = tutoriaFaseRepository.findByTutorIdOrderByNumeroFaseAsc(tutorId)
-                    .stream()
-                    .filter(f -> f.getNumeroFase() == 3)
-                    .findFirst()
-                    .orElseThrow(() -> new RuntimeException("Fase 3 no encontrada"));
+    /** Cierra la tutoría y convierte el PDF de la última fase en el anteproyecto aprobado. */
+    private void completarTutoria(Tutor tutor) {
+        tutor.setEstado(TUTORIA_COMPLETADA);
+        tutorRepository.save(tutor);
 
-            // Copiar físicamente el PDF de la Fase 3 a la carpeta de anteproyectos
-            almacenamiento.copiarFaseAAnteproyectos(tutorId, 3, fase3.getArchivoPdfEstudiante());
+        TutoriaFase faseFinal = tutoriaFaseRepository.findByTutorIdOrderByNumeroFaseAsc(tutor.getId())
+                .stream()
+                .filter(f -> f.getNumeroFase() == TOTAL_FASES)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Fase 3 no encontrada"));
 
-            anteproyectoRepository.findBySolicitudId(tutor.getSolicitud().getId())
-                    .ifPresent(anteproyecto -> {
-                        anteproyecto.setArchivoPdf(fase3.getArchivoPdfEstudiante());
-                        anteproyecto.setSha256Hash(fase3.getSha256Pdf());
-                        anteproyecto.setTamanoBytes(fase3.getTamanoPdfBytes());
-                        anteproyecto.setEstado("APROBADO");
-                        anteproyecto.setObservaciones("PDF final aprobado tras completar las 3 fases de tutoría");
-                        anteproyectoRepository.save(anteproyecto);
-                    });
-        }
+        almacenamiento.copiarFaseAAnteproyectos(tutor.getId(), TOTAL_FASES, faseFinal.getArchivoPdfEstudiante());
 
-        // Notificar al estudiante que su fase fue aprobada
+        anteproyectoRepository.findBySolicitudId(tutor.getSolicitud().getId())
+                .ifPresent(anteproyecto -> publicarPdfFinal(anteproyecto, faseFinal));
+    }
+
+    private void publicarPdfFinal(Anteproyecto anteproyecto, TutoriaFase faseFinal) {
+        anteproyecto.setArchivoPdf(faseFinal.getArchivoPdfEstudiante());
+        anteproyecto.setSha256Hash(faseFinal.getSha256Pdf());
+        anteproyecto.setTamanoBytes(faseFinal.getTamanoPdfBytes());
+        anteproyecto.setEstado("APROBADO");
+        anteproyecto.setObservaciones("PDF final aprobado tras completar las 3 fases de tutoría");
+        anteproyectoRepository.save(anteproyecto);
+    }
+
+    private void notificarAprobacionAlEstudiante(TutoriaFase fase, Usuario tutorUsuario, boolean tutoriaCompletada) {
         try {
-            Long estudianteUsuarioId = fase.getTutor().getSolicitud().getEstudiante().getUsuario().getId();
-            String nombreTutor = tutorUsuario.getNombre() + " " + tutorUsuario.getApellido();
-            String tituloTema = fase.getTutor().getSolicitud().getTituloTema();
+            Solicitud solicitud = fase.getTutor().getSolicitud();
+            Long estudianteUsuarioId = solicitud.getEstudiante().getUsuario().getId();
             String msg;
-            if (totalFases == 3 && fasesAprobadas == 3) {
+            if (tutoriaCompletada) {
                 msg = String.format("🎉 ¡Tutoría completada! Tu tutor %s ha aprobado la Fase 3 de \"%s\". Las 3 fases están aprobadas. Puedes continuar con el proceso de sustentación.",
-                        nombreTutor, tituloTema);
+                        nombreCompleto(tutorUsuario), solicitud.getTituloTema());
             } else {
                 msg = String.format("✅ Tu tutor %s ha aprobado la Fase %d de la tutoría \"%s\".",
-                        nombreTutor, fase.getNumeroFase(), tituloTema);
+                        nombreCompleto(tutorUsuario), fase.getNumeroFase(), solicitud.getTituloTema());
             }
             notificacionService.crearNotificacion(estudianteUsuarioId, msg);
         } catch (Exception e) {
             log.warn("No se pudo notificar al estudiante sobre fase aprobada: {}", e.getMessage());
         }
-
-        return mapFaseConMensajes(fase);
     }
 
     // ── Mensajes ──────────────────────────────────────────────────────────────
