@@ -33,6 +33,7 @@ class ReporteControllerCharacterizationTest {
     @BeforeEach
     void setUp() {
         service = mock(ReporteService.class);
+        // Ajuste mínimo posterior al refactor: el controlador recibe los colaboradores extraídos.
         mvc = MockMvcBuilders.standaloneSetup(new ReporteController(
                 service, new ReportePdfGenerator())).build();
     }

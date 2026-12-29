@@ -1,9 +1,17 @@
 package ec.edu.uteq.presustentaciones.services;
 
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfReader;
+import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
+import ec.edu.uteq.presustentaciones.dto.ReporteEstadisticasDTO;
+import ec.edu.uteq.presustentaciones.entities.Estudiante;
 import ec.edu.uteq.presustentaciones.entities.Evaluacion;
 import ec.edu.uteq.presustentaciones.entities.Modalidad;
+import ec.edu.uteq.presustentaciones.entities.Sala;
 import ec.edu.uteq.presustentaciones.entities.Solicitud;
 import ec.edu.uteq.presustentaciones.entities.Cronograma;
+import ec.edu.uteq.presustentaciones.entities.Usuario;
+import ec.edu.uteq.presustentaciones.reports.ReportePdfGenerator;
 import ec.edu.uteq.presustentaciones.repositories.CronogramaRepository;
 import ec.edu.uteq.presustentaciones.repositories.EvaluacionRepository;
 import ec.edu.uteq.presustentaciones.repositories.ModalidadRepository;
@@ -12,12 +20,14 @@ import ec.edu.uteq.presustentaciones.enums.EstadoSolicitud;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -61,6 +71,15 @@ class ReporteServiceTest {
     }
 
     @Test
+    void usaPesosYNotaMinimaPorDefectoCuandoNoHayModalidad() {
+        Evaluacion evaluacion = evaluacion(null, 8.0, 6.0);
+
+        assertEquals(7.2, service.calcularNotaFinal(evaluacion));
+        assertEquals(7.0, service.getNotaMinima(evaluacion));
+        assertEquals("APROBADO", service.calcularResultado(evaluacion));
+    }
+
+    @Test
     void dejaPendienteUnaEvaluacionSinAmbasNotas() {
         Evaluacion evaluacion = evaluacion("MOD-A", 8.0, null);
 
@@ -82,6 +101,11 @@ class ReporteServiceTest {
                 "notaPromedio", 6.6,
                 "tasaAprobacion", 50L,
                 "solicitudesPendientes", 3L), service.obtenerEstadisticasJson());
+        ReporteEstadisticasDTO resumen = service.obtenerResumenEstadisticas();
+        assertEquals(2L, resumen.total());
+        assertEquals(1L, resumen.aprobados());
+        assertEquals(1L, resumen.reprobados());
+        assertEquals(6.6, resumen.promedio());
     }
 
     @Test
@@ -92,6 +116,54 @@ class ReporteServiceTest {
         when(cronogramas.findAll()).thenReturn(List.of(tarde, inactivo, temprano));
 
         assertEquals(List.of(temprano, tarde), service.obtenerCronogramasActivos());
+    }
+
+    @Test
+    void generaPdfCronogramaConFilaDeEstudianteTemaYSala() throws Exception {
+        Solicitud solicitud = solicitudDePrueba(null, "Tema de prueba de cronograma");
+        Cronograma cronograma = Cronograma.builder()
+                .solicitud(solicitud)
+                .sala(Sala.builder().nombre("Sala Norte").build())
+                .fechaInicio(LocalDateTime.of(2026, 12, 20, 10, 0))
+                .estado("ACTIVO")
+                .build();
+        ReportePdfGenerator generator = new ReportePdfGenerator();
+
+        String texto = extraerTexto(generator.generarCronograma(List.of(cronograma)));
+
+        assertTrue(texto.contains("Camila Solis"));
+        assertTrue(texto.contains("Tema de prueba de cronograma"));
+        assertTrue(texto.contains("Sala Norte"));
+    }
+
+    @Test
+    void generaPdfEstadisticasConFilaYResultado() throws Exception {
+        Evaluacion evaluacion = Evaluacion.builder()
+                .notaInstructor(8.0)
+                .notaJurado(6.0)
+                .solicitud(solicitudDePrueba(null, "Tema de prueba de estadisticas"))
+                .build();
+        when(evaluaciones.findAll()).thenReturn(List.of(evaluacion));
+        ReporteEstadisticasDTO resumen = service.obtenerResumenEstadisticas();
+        ReportePdfGenerator generator = new ReportePdfGenerator();
+
+        String texto = extraerTexto(generator.generarEstadisticas(resumen));
+
+        assertTrue(texto.contains("Camila Solis"));
+        assertTrue(texto.contains("Tema de prueba de estadisticas"));
+        assertTrue(texto.contains("APROBADO"));
+    }
+
+    private Solicitud solicitudDePrueba(String modalidad, String tema) {
+        Usuario usuario = Usuario.builder().nombre("Camila").apellido("Solis").build();
+        Estudiante estudiante = Estudiante.builder().usuario(usuario).build();
+        return Solicitud.builder().estudiante(estudiante).tituloTema(tema).modalidad(modalidad).build();
+    }
+
+    private String extraerTexto(byte[] pdfBytes) throws Exception {
+        try (PdfDocument pdf = new PdfDocument(new PdfReader(new ByteArrayInputStream(pdfBytes)))) {
+            return PdfTextExtractor.getTextFromPage(pdf.getPage(1));
+        }
     }
 
     private Evaluacion evaluacion(String codigoModalidad, Double notaInstructor, Double notaJurado) {

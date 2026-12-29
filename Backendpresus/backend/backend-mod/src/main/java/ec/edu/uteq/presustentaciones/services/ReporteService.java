@@ -42,41 +42,36 @@ public class ReporteService {
 
     public Map<String, Object> obtenerEstadisticasJson() {
         List<Evaluacion> evals = evaluacionRepo.findAll();
-        long total = evals.size();
-        long aprobados = 0;
-        long reprobados = 0;
-        double sumaNotas = 0;
-        int conNota = 0;
-        for (Evaluacion evaluacion : evals) {
-            Double notaFinal = calcularNotaFinal(evaluacion);
-            if (notaFinal != null) {
-                sumaNotas += notaFinal;
-                conNota++;
-                if (notaFinal >= getNotaMinima(evaluacion)) aprobados++;
-                else reprobados++;
-            }
-        }
-        double promedio = conNota > 0 ? sumaNotas / conNota : 0;
+        CalculosEstadisticas calculos = calcularEstadisticas(evals);
         long pendientes = solicitudRepo.countByEstado(EstadoSolicitud.APROBADA);
         return Map.of(
-                "totalEvaluados", total,
-                "aprobados", aprobados,
-                "reprobados", reprobados,
-                "notaPromedio", Math.round(promedio * 100.0) / 100.0,
-                "tasaAprobacion", total > 0 ? Math.round((double) aprobados / total * 100) : 0,
+                "totalEvaluados", calculos.total(),
+                "aprobados", calculos.aprobados(),
+                "reprobados", calculos.reprobados(),
+                "notaPromedio", Math.round(calculos.promedio() * 100.0) / 100.0,
+                "tasaAprobacion", calculos.total() > 0
+                        ? Math.round((double) calculos.aprobados() / calculos.total() * 100) : 0,
                 "solicitudesPendientes", pendientes
         );
     }
 
     public ReporteEstadisticasDTO obtenerResumenEstadisticas() {
         List<Evaluacion> evals = evaluacionRepo.findAll();
-        long total = evals.size();
+        CalculosEstadisticas calculos = calcularEstadisticas(evals);
+        List<ReporteEstadisticasDTO.FilaEvaluacion> detalle = evals.stream()
+                .map(e -> new ReporteEstadisticasDTO.FilaEvaluacion(
+                        e, calcularNotaFinal(e), calcularResultado(e)))
+                .toList();
+        return new ReporteEstadisticasDTO(
+                calculos.total(), calculos.aprobados(), calculos.reprobados(), calculos.promedio(), detalle);
+    }
+
+    private CalculosEstadisticas calcularEstadisticas(List<Evaluacion> evaluaciones) {
         long aprobados = 0;
         long reprobados = 0;
         double sumaNotas = 0;
         int conNota = 0;
-
-        for (Evaluacion evaluacion : evals) {
+        for (Evaluacion evaluacion : evaluaciones) {
             Double notaFinal = calcularNotaFinal(evaluacion);
             if (notaFinal != null) {
                 sumaNotas += notaFinal;
@@ -86,11 +81,10 @@ public class ReporteService {
             }
         }
         double promedio = conNota > 0 ? sumaNotas / conNota : 0;
-        List<ReporteEstadisticasDTO.FilaEvaluacion> detalle = evals.stream()
-                .map(e -> new ReporteEstadisticasDTO.FilaEvaluacion(
-                        e, calcularNotaFinal(e), calcularResultado(e)))
-                .toList();
-        return new ReporteEstadisticasDTO(total, aprobados, reprobados, promedio, detalle);
+        return new CalculosEstadisticas(evaluaciones.size(), aprobados, reprobados, promedio);
+    }
+
+    private record CalculosEstadisticas(long total, long aprobados, long reprobados, double promedio) {
     }
 
     public Double calcularNotaFinal(Evaluacion evaluacion) {
