@@ -1,0 +1,112 @@
+# PREFLIGHT (OPTIONS con Access-Control-Request-Method)
+OPTIONS->GET | /api/salas | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/salas | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/salas | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/salas | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/salas | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/salas | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/salas | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/salas | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/salas | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/salas | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/salas | http://sitio-externo.example | estado=403
+OPTIONS->POST | /api/salas | http://sitio-externo.example | estado=403
+OPTIONS->PUT | /api/salas | http://sitio-externo.example | estado=403
+OPTIONS->PATCH | /api/salas | http://sitio-externo.example | estado=403
+OPTIONS->DELETE | /api/salas | http://sitio-externo.example | estado=403
+OPTIONS->GET | /api/usuarios | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/usuarios | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/usuarios | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/usuarios | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/usuarios | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/usuarios | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/usuarios | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/usuarios | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/usuarios | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/usuarios | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/usuarios | http://sitio-externo.example | estado=403
+OPTIONS->POST | /api/usuarios | http://sitio-externo.example | estado=403
+OPTIONS->PUT | /api/usuarios | http://sitio-externo.example | estado=403
+OPTIONS->PATCH | /api/usuarios | http://sitio-externo.example | estado=403
+OPTIONS->DELETE | /api/usuarios | http://sitio-externo.example | estado=403
+OPTIONS->GET | /api/notificaciones | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/notificaciones | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/notificaciones | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/notificaciones | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/notificaciones | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/notificaciones | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/notificaciones | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/notificaciones | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/notificaciones | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/notificaciones | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/notificaciones | http://sitio-externo.example | estado=403
+OPTIONS->POST | /api/notificaciones | http://sitio-externo.example | estado=403
+OPTIONS->PUT | /api/notificaciones | http://sitio-externo.example | estado=403
+OPTIONS->PATCH | /api/notificaciones | http://sitio-externo.example | estado=403
+OPTIONS->DELETE | /api/notificaciones | http://sitio-externo.example | estado=403
+OPTIONS->GET | /api/anteproyectos/solicitud/1 | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/anteproyectos/solicitud/1 | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/anteproyectos/solicitud/1 | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/anteproyectos/solicitud/1 | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/anteproyectos/solicitud/1 | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/anteproyectos/solicitud/1 | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/anteproyectos/solicitud/1 | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/anteproyectos/solicitud/1 | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/anteproyectos/solicitud/1 | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/anteproyectos/solicitud/1 | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/anteproyectos/solicitud/1 | http://sitio-externo.example | estado=403
+OPTIONS->POST | /api/anteproyectos/solicitud/1 | http://sitio-externo.example | estado=403
+OPTIONS->PUT | /api/anteproyectos/solicitud/1 | http://sitio-externo.example | estado=403
+OPTIONS->PATCH | /api/anteproyectos/solicitud/1 | http://sitio-externo.example | estado=403
+OPTIONS->DELETE | /api/anteproyectos/solicitud/1 | http://sitio-externo.example | estado=403
+OPTIONS->GET | /api/auth/login | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/auth/login | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/auth/login | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/auth/login | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/auth/login | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/auth/login | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->POST | /api/auth/login | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PUT | /api/auth/login | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->PATCH | /api/auth/login | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->DELETE | /api/auth/login | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Methods=GET,POST,PUT,PATCH,DELETE,OPTIONS | Access-Control-Allow-Headers=Authorization, Content-Type | Access-Control-Allow-Credentials=true | Access-Control-Max-Age=3600
+OPTIONS->GET | /api/auth/login | http://sitio-externo.example | estado=403
+OPTIONS->POST | /api/auth/login | http://sitio-externo.example | estado=403
+OPTIONS->PUT | /api/auth/login | http://sitio-externo.example | estado=403
+OPTIONS->PATCH | /api/auth/login | http://sitio-externo.example | estado=403
+OPTIONS->DELETE | /api/auth/login | http://sitio-externo.example | estado=403
+# PREFLIGHT con una cabecera no declarada
+OPTIONS->GET(X-Cabecera-Propia) | /api/salas | http://localhost:4200 | estado=403
+OPTIONS->GET(X-Cabecera-Propia) | /api/salas | http://localhost:3000 | estado=403
+OPTIONS->GET(X-Cabecera-Propia) | /api/salas | http://sitio-externo.example | estado=403
+# PETICION GET con usuario autenticado
+GET autenticado | /api/salas | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/salas | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/salas | http://sitio-externo.example | estado=403
+GET autenticado | /api/usuarios | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/usuarios | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/usuarios | http://sitio-externo.example | estado=403
+GET autenticado | /api/notificaciones | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/notificaciones | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/notificaciones | http://sitio-externo.example | estado=403
+GET autenticado | /api/anteproyectos/solicitud/1 | http://localhost:4200 | estado=200 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/anteproyectos/solicitud/1 | http://localhost:3000 | estado=200 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/anteproyectos/solicitud/1 | http://sitio-externo.example | estado=403
+GET autenticado | /api/auth/login | http://localhost:4200 | estado=404 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/auth/login | http://localhost:3000 | estado=404 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET autenticado | /api/auth/login | http://sitio-externo.example | estado=403
+# PETICION GET sin autenticar
+GET anonimo | /api/salas | http://localhost:4200 | estado=403 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/salas | http://localhost:3000 | estado=403 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/salas | http://sitio-externo.example | estado=403
+GET anonimo | /api/usuarios | http://localhost:4200 | estado=403 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/usuarios | http://localhost:3000 | estado=403 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/usuarios | http://sitio-externo.example | estado=403
+GET anonimo | /api/notificaciones | http://localhost:4200 | estado=403 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/notificaciones | http://localhost:3000 | estado=403 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/notificaciones | http://sitio-externo.example | estado=403
+GET anonimo | /api/anteproyectos/solicitud/1 | http://localhost:4200 | estado=403 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/anteproyectos/solicitud/1 | http://localhost:3000 | estado=403 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/anteproyectos/solicitud/1 | http://sitio-externo.example | estado=403
+GET anonimo | /api/auth/login | http://localhost:4200 | estado=404 | Access-Control-Allow-Origin=http://localhost:4200 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/auth/login | http://localhost:3000 | estado=404 | Access-Control-Allow-Origin=http://localhost:3000 | Access-Control-Allow-Credentials=true
+GET anonimo | /api/auth/login | http://sitio-externo.example | estado=403

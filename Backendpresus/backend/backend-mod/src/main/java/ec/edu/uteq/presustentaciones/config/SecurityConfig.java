@@ -19,7 +19,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
 
 import java.util.Arrays;
 
@@ -55,7 +54,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/ws/*.wsdl").permitAll()
                         .requestMatchers("/ws/**").authenticated()
                         .requestMatchers("/api/jurados/**").authenticated()
-                        .requestMatchers("/api/jurados/**").authenticated()
                         .requestMatchers("/api/tutores/**").authenticated()
                         .requestMatchers("/api/docentes/**").authenticated()
                         .anyRequest().authenticated()
@@ -66,6 +64,14 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Único punto de configuración CORS del backend.
+     *
+     * Spring Security aplica esta configuración a todas las rutas antes de que la
+     * petición llegue a Spring MVC, por lo que no se declara CORS en ningún otro
+     * lugar: ni en un WebMvcConfigurer ni con anotaciones por controlador.
+     * Para admitir otro origen o método, se modifica solo este método.
+     */
     @Bean
     public UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

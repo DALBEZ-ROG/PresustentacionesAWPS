@@ -141,7 +141,6 @@ public class UsuarioServiceImpl implements IUsuarioService {
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:4200")
 public class AuthController {
 
     @PostMapping("/login")
@@ -150,6 +149,10 @@ public class AuthController {
     }
 }
 ```
+
+CORS se configura en un único lugar: el bean `corsConfigurationSource()` de
+`SecurityConfig`. No añadas `@CrossOrigin` a los controladores ni un
+`WebMvcConfigurer` con `addCorsMappings`.
 
 ### Anotaciones Lombok
 

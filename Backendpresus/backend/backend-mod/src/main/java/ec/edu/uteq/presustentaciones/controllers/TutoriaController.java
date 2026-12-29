@@ -17,7 +17,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tutorias")
-@CrossOrigin(origins = "http://localhost:4200")
 public class TutoriaController {
 
     private final TutoriaService tutoriaService;

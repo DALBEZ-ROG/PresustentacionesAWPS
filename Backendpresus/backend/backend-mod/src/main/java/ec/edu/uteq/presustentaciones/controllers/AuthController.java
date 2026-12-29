@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:4200") // ¡VITAL para conectar con Angular!
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;

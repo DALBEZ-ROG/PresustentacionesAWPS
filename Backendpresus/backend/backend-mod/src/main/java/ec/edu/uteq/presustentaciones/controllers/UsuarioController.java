@@ -16,7 +16,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
-@CrossOrigin(origins = {"http://localhost:4200", "http://localhost:3000"})
 @Slf4j
 @Tag(name = "Usuarios", description = "API para gestión de usuarios del sistema")
 public class UsuarioController {
