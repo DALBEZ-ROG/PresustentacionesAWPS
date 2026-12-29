@@ -15,7 +15,6 @@ import java.util.Map;
  * El controlador no accede a repositorios: delega en {@link EstadoConsultaService},
  * respetando la cadena Controller → Service → Repository de los diagramas DS-01..DS-03.
  */
-@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/estado")
 @RequiredArgsConstructor
