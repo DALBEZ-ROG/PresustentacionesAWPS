@@ -1,3 +1,4 @@
+import { leerSesion } from './sesion';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, timer, switchMap, distinctUntilChanged, shareReplay, EMPTY } from 'rxjs';
@@ -22,7 +23,7 @@ export class EstadoService {
   pollingEstado(id: number, intervalMs = 15000): Observable<EstadoSolicitudDetalle> {
     return timer(0, intervalMs).pipe(
       switchMap(() => {
-        const token = localStorage.getItem('presus_token');
+        const token = leerSesion('token');
         if (!token) return EMPTY;
         return this.estadoSolicitud(id);
       }),

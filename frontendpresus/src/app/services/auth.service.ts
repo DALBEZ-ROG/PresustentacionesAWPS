@@ -1,3 +1,4 @@
+import { guardarSesion, leerSesion, limpiarSesion } from './sesion';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -16,28 +17,24 @@ export class AuthService {
         return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
             tap((res: any) => {
                 if (res.token) {
-                    localStorage.setItem('presus_token', res.token);
-                    localStorage.setItem('user_id', String(res.id));
-                    localStorage.setItem('user_role', res.rol);
-                    localStorage.setItem('user_name', res.nombre);
+                    guardarSesion('token', res.token);
+                    guardarSesion('id', String(res.id));
+                    guardarSesion('rol', res.rol);
+                    guardarSesion('nombre', res.nombre);
                     // Guardar si ya tiene correo de notificaciones configurado
-                    localStorage.setItem('email_noti_configurado', res.emailNotificaciones ? 'true' : 'false');
+                    guardarSesion('correo', res.emailNotificaciones ? 'true' : 'false');
                 }
             })
         );
     }
 
     logout(): void {
-        localStorage.removeItem('presus_token');
-        localStorage.removeItem('user_id');
-        localStorage.removeItem('user_role');
-        localStorage.removeItem('user_name');
-        localStorage.removeItem('email_noti_configurado');
+        limpiarSesion('salida');
         this.router.navigate(['/login']);
     }
 
     getToken(): string | null {
-        return localStorage.getItem('presus_token');
+        return leerSesion('token');
     }
 
     /**
@@ -70,22 +67,22 @@ export class AuthService {
     }
 
     getRole(): string {
-        return localStorage.getItem('user_role') || '';
+        return leerSesion('rol') || '';
     }
 
     getUserId(): number {
-        return Number(localStorage.getItem('user_id') || 0);
+        return Number(leerSesion('id') || 0);
     }
 
     getUserName(): string {
-        return localStorage.getItem('user_name') || 'Usuario';
+        return leerSesion('nombre') || 'Usuario';
     }
 
     hasEmailNotiConfigurado(): boolean {
-        return localStorage.getItem('email_noti_configurado') === 'true';
+        return leerSesion('correo') === 'true';
     }
 
     marcarEmailNotiConfigurado(): void {
-        localStorage.setItem('email_noti_configurado', 'true');
+        guardarSesion('correo', 'true');
     }
 }

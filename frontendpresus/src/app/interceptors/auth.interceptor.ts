@@ -1,3 +1,4 @@
+import { leerSesion, limpiarSesion } from '../services/sesion';
 import { inject } from '@angular/core';
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -8,7 +9,7 @@ const RUTAS_AUTH = ['/api/auth/login', '/api/auth/register'];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
-  const token = localStorage.getItem('presus_token');
+  const token = leerSesion('token');
 
   const peticion = token
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
@@ -21,10 +22,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       // Sesión caducada o token inválido: limpiar y volver al login en lugar de
       // dejar al usuario en una pantalla vacía sin explicación.
       if (error.status === 401 && !esRutaAuth) {
-        localStorage.removeItem('presus_token');
-        localStorage.removeItem('user_id');
-        localStorage.removeItem('user_role');
-        localStorage.removeItem('user_name');
+        limpiarSesion('caducidad');
         router.navigate(['/login'], { queryParams: { sesion: 'caducada' } });
       }
 
