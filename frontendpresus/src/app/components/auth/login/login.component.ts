@@ -1,10 +1,10 @@
-import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,

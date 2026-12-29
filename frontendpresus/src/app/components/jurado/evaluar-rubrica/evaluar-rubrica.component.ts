@@ -1,4 +1,3 @@
-import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +8,7 @@ import { JuradoService } from '../../../services/jurado.service';
 import { AuthService } from '../../../services/auth.service';
 import { SolicitudService } from '../../../services/solicitud.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 interface EvaluacionJuradoSimple {
   notaJurado: number | null;

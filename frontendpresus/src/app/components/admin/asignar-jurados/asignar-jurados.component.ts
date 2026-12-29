@@ -1,4 +1,3 @@
-import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -10,6 +9,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { TutoriaService } from '../../../services/tutoria.service';
 import { AuthService } from '../../../services/auth.service';
 import Swal from 'sweetalert2';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,

@@ -1,4 +1,3 @@
-import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -7,6 +6,7 @@ import { EvaluacionService } from '../../../services/evaluacion.service';
 import { ActaService } from '../../../services/acta.service';
 import { CronogramaService } from '../../../services/cronograma.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,

@@ -1,4 +1,3 @@
-import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -10,6 +9,7 @@ import { JuradoService } from '../../../services/jurado.service';
 import { ActaService } from '../../../services/acta.service';
 import { JuryEvaluationService, EvaluacionJuradoResponse } from '../../../services/jury-evaluation.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
   selector: 'app-evaluar-solicitud',
