@@ -3,13 +3,9 @@ package ec.edu.uteq.presustentaciones.controllers;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
-import ec.edu.uteq.presustentaciones.entities.Cronograma;
-import ec.edu.uteq.presustentaciones.entities.Evaluacion;
-import ec.edu.uteq.presustentaciones.enums.EstadoSolicitud;
-import ec.edu.uteq.presustentaciones.repositories.CronogramaRepository;
-import ec.edu.uteq.presustentaciones.repositories.EvaluacionRepository;
-import ec.edu.uteq.presustentaciones.repositories.ModalidadRepository;
-import ec.edu.uteq.presustentaciones.repositories.SolicitudRepository;
+import ec.edu.uteq.presustentaciones.dto.ReporteEstadisticasDTO;
+import ec.edu.uteq.presustentaciones.reports.ReportePdfGenerator;
+import ec.edu.uteq.presustentaciones.services.ReporteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -19,6 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.io.ByteArrayInputStream;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -30,26 +27,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ReporteControllerCharacterizationTest {
 
-    private CronogramaRepository cronogramas;
-    private EvaluacionRepository evaluaciones;
-    private SolicitudRepository solicitudes;
-    private ModalidadRepository modalidades;
+    private ReporteService service;
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
-        cronogramas = mock(CronogramaRepository.class);
-        evaluaciones = mock(EvaluacionRepository.class);
-        solicitudes = mock(SolicitudRepository.class);
-        modalidades = mock(ModalidadRepository.class);
+        service = mock(ReporteService.class);
         mvc = MockMvcBuilders.standaloneSetup(new ReporteController(
-                cronogramas, evaluaciones, solicitudes, modalidades)).build();
+                service, new ReportePdfGenerator())).build();
     }
 
     @Test
     void estadisticasJsonVacioConservaElContratoCompleto() throws Exception {
-        when(evaluaciones.findAll()).thenReturn(List.<Evaluacion>of());
-        when(solicitudes.countByEstado(EstadoSolicitud.APROBADA)).thenReturn(0L);
+        when(service.obtenerEstadisticasJson()).thenReturn(Map.of(
+                "totalEvaluados", 0L, "aprobados", 0L, "reprobados", 0L,
+                "notaPromedio", 0.0, "tasaAprobacion", 0, "solicitudesPendientes", 0L));
 
         mvc.perform(get("/api/reportes/estadisticas/json"))
                 .andExpect(status().isOk())
@@ -61,7 +53,7 @@ class ReporteControllerCharacterizationTest {
 
     @Test
     void pdfCronogramaConservaTipoNombreYContenido() throws Exception {
-        when(cronogramas.findAll()).thenReturn(List.<Cronograma>of());
+        when(service.obtenerCronogramasActivos()).thenReturn(List.of());
 
         MvcResult result = mvc.perform(get("/api/reportes/cronograma/pdf"))
                 .andExpect(status().isOk())
@@ -77,7 +69,8 @@ class ReporteControllerCharacterizationTest {
 
     @Test
     void pdfEstadisticasConservaTipoNombreYContenido() throws Exception {
-        when(evaluaciones.findAll()).thenReturn(List.<Evaluacion>of());
+        when(service.obtenerResumenEstadisticas()).thenReturn(
+                new ReporteEstadisticasDTO(0, 0, 0, 0, List.of()));
 
         MvcResult result = mvc.perform(get("/api/reportes/estadisticas/pdf"))
                 .andExpect(status().isOk())
