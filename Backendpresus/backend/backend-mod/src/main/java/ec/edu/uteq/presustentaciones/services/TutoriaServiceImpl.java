@@ -139,34 +139,46 @@ public class TutoriaServiceImpl implements TutoriaService {
     @Override
     @Transactional
     public TutoriaFaseDTO subirPdfCorregido(Long faseId, MultipartFile archivo, Long estudianteUsuarioId) {
-        TutoriaFase fase = tutoriaFaseRepository.findById(faseId)
-                .orElseThrow(() -> new RuntimeException("Fase no encontrada"));
+        TutoriaFase fase = buscarFase(faseId);
+        validarCarga(fase, estudianteUsuarioId);
+        validarPdf(archivo);
 
-        Long estudianteUsuarioReal = fase.getTutor().getSolicitud().getEstudiante().getUsuario().getId();
-        if (!estudianteUsuarioReal.equals(estudianteUsuarioId)) {
+        fase = guardarCorrecciones(fase, archivo);
+
+        Usuario estudiante = usuarioRepository.findById(estudianteUsuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario estudiante no encontrado"));
+        registrarMensaje(fase, estudiante, "He subido las correcciones solicitadas.", "RESPUESTA");
+        notificarCorreccionesAlTutor(fase, estudiante);
+
+        return mapFaseConMensajes(fase);
+    }
+
+    private void validarCarga(TutoriaFase fase, Long estudianteUsuarioId) {
+        Solicitud solicitud = fase.getTutor().getSolicitud();
+        if (!solicitud.getEstudiante().getUsuario().getId().equals(estudianteUsuarioId)) {
             throw new RuntimeException("No autorizado");
         }
-
-        Solicitud solicitud = fase.getTutor().getSolicitud();
         if ("SUSPENDIDA".equals(solicitud.getEstado())) {
             throw new RuntimeException("No puedes subir más archivos. Este tema ha sido suspendido por: " + solicitud.getMotivoSuspension());
         }
-
         if (!FASE_PENDIENTE_ESTUDIANTE.equals(fase.getEstado())) {
             throw new RuntimeException("Solo puedes subir el PDF cuando el tutor ha enviado observaciones");
         }
+    }
 
-        String contentType = archivo.getContentType();
-        if (contentType == null || !contentType.equals("application/pdf")) {
+    private void validarPdf(MultipartFile archivo) {
+        if (!"application/pdf".equals(archivo.getContentType())) {
             throw new RuntimeException("Solo se permiten archivos PDF");
         }
         if (archivo.getSize() > TAMANO_MAXIMO_PDF_BYTES) {
             throw new RuntimeException("El archivo no puede superar los 10 MB");
         }
+    }
 
+    /** Guarda el PDF en disco y deja la fase a la espera de la revisión del tutor. */
+    private TutoriaFase guardarCorrecciones(TutoriaFase fase, MultipartFile archivo) {
         Long tutorId = fase.getTutor().getId();
         int numeroFase = fase.getNumeroFase();
-
         String nombreArchivo = "tutor_" + tutorId + "_fase" + numeroFase + "_" + UUID.randomUUID() + ".pdf";
         String sha256 = almacenamiento.guardarPdfFase(archivo, tutorId, numeroFase,
                 nombreArchivo, fase.getArchivoPdfEstudiante());
@@ -175,33 +187,19 @@ public class TutoriaServiceImpl implements TutoriaService {
         fase.setSha256Pdf(sha256);
         fase.setTamanoPdfBytes(archivo.getSize());
         fase.setEstado(FASE_PENDIENTE_TUTOR);
-        fase = tutoriaFaseRepository.save(fase);
+        return tutoriaFaseRepository.save(fase);
+    }
 
-        Usuario estudiante = usuarioRepository.findById(estudianteUsuarioId)
-                .orElseThrow(() -> new RuntimeException("Usuario estudiante no encontrado"));
-
-        TutoriaMensaje mensajeAuto = TutoriaMensaje.builder()
-                .fase(fase)
-                .remitente(estudiante)
-                .contenido("He subido las correcciones solicitadas.")
-                .tipo("RESPUESTA")
-                .leido(false)
-                .build();
-        tutoriaMensajeRepository.save(mensajeAuto);
-
-        // Notificar al tutor que el estudiante subió el PDF
+    private void notificarCorreccionesAlTutor(TutoriaFase fase, Usuario estudiante) {
         try {
             Long tutorUsuarioId = fase.getTutor().getDocente().getUsuario().getId();
-            String nombreEstudiante = estudiante.getNombre() + " " + estudiante.getApellido();
             String tituloTema = fase.getTutor().getSolicitud().getTituloTema();
             notificacionService.crearNotificacion(tutorUsuarioId,
                     String.format("📄 %s ha subido correcciones en la Fase %d de la tutoría \"%s\". Revisa el PDF.",
-                            nombreEstudiante, fase.getNumeroFase(), tituloTema));
+                            nombreCompleto(estudiante), fase.getNumeroFase(), tituloTema));
         } catch (Exception e) {
             log.warn("No se pudo notificar al tutor sobre PDF subido: {}", e.getMessage());
         }
-
-        return mapFaseConMensajes(fase);
     }
 
     // ── Aprobación ────────────────────────────────────────────────────────────
@@ -387,6 +385,25 @@ public class TutoriaServiceImpl implements TutoriaService {
     }
 
     // ── Helpers privados ──────────────────────────────────────────────────────
+
+    private TutoriaFase buscarFase(Long faseId) {
+        return tutoriaFaseRepository.findById(faseId)
+                .orElseThrow(() -> new RuntimeException("Fase no encontrada"));
+    }
+
+    private void registrarMensaje(TutoriaFase fase, Usuario remitente, String contenido, String tipo) {
+        tutoriaMensajeRepository.save(TutoriaMensaje.builder()
+                .fase(fase)
+                .remitente(remitente)
+                .contenido(contenido)
+                .tipo(tipo)
+                .leido(false)
+                .build());
+    }
+
+    private static String nombreCompleto(Usuario usuario) {
+        return usuario.getNombre() + " " + usuario.getApellido();
+    }
 
     private TutoriaResumenDTO construirResumenParaTutor(Tutor tutor, Long usuarioId) {
         Long tutorId = tutor.getId();
