@@ -1,9 +1,4 @@
-// Expresiones originales utilizadas para caracterizar las dos variantes.
-function mensajeDeError(err: { error?: any; status?: number }, porDefecto: string,
-                        clave: 'error' | 'mensaje' = 'error') {
-  if (clave === 'mensaje') return err.error?.mensaje || porDefecto;
-  return err.error?.error || porDefecto;
-}
+import { mensajeDeError } from './mensaje-de-error';
 
 describe('Extracción de mensajes', () => {
   it('lee exclusivamente la clave indicada', () => {

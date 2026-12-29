@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -95,7 +96,7 @@ export class ReportesComponent implements OnInit {
                 this.cargarTodo();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al generar acta.';
+                const msg = mensajeDeError(err, 'Error al generar acta.');
                 this.notification.error(msg, 'Error');
                 this.generandoId = null;
                 this.cdr.markForCheck();

@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -185,7 +186,7 @@ export class ProgramarCronogramaComponent implements OnInit {
             },
             error: (err) => {
                 this.enviando = false;
-                this.errorConflicto = err.error?.error || 'No se pudo programar. Verifica la disponibilidad.';
+                this.errorConflicto = mensajeDeError(err, 'No se pudo programar. Verifica la disponibilidad.');
                 this.notification.error(this.errorConflicto!, 'Conflicto de horario');
                 this.cdr.markForCheck();
             }
@@ -207,7 +208,7 @@ export class ProgramarCronogramaComponent implements OnInit {
             },
             error: (err) => {
                 this.asignandoAuto = false;
-                this.errorConflicto = err.error?.error || 'No se encontró disponibilidad automática.';
+                this.errorConflicto = mensajeDeError(err, 'No se encontró disponibilidad automática.');
                 this.notification.error(this.errorConflicto!, 'Sin disponibilidad');
                 this.cdr.markForCheck();
             }

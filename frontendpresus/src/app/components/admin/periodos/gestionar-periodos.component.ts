@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -84,7 +85,7 @@ export class GestionarPeriodosComponent implements OnInit {
                     this.cargar();
                 },
                 error: (err) => {
-                    this.notification.error(err.error?.error || 'Error al actualizar.', 'Error');
+                    this.notification.error(mensajeDeError(err, 'Error al actualizar.'), 'Error');
                     this.enviando = false;
                     this.cdr.markForCheck();
                 }
@@ -97,7 +98,7 @@ export class GestionarPeriodosComponent implements OnInit {
                     this.cargar();
                 },
                 error: (err) => {
-                    this.notification.error(err.error?.error || 'Error al crear periodo.', 'Error');
+                    this.notification.error(mensajeDeError(err, 'Error al crear periodo.'), 'Error');
                     this.enviando = false;
                     this.cdr.markForCheck();
                 }

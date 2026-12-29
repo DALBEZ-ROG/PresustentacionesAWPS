@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -184,7 +185,7 @@ export class EvaluarSolicitudComponent implements OnInit {
         this.generarActaAutomatica();
       },
       error: (err) => {
-        const msg = err.error?.error || 'No se pudo registrar la evaluación.';
+        const msg = mensajeDeError(err, 'No se pudo registrar la evaluación.');
         this.notification.error(msg, 'Error');
         this.enviando = false;
       }
@@ -212,7 +213,7 @@ export class EvaluarSolicitudComponent implements OnInit {
         this.firmandoActa = false;
       },
       error: (err) => {
-        const msg = err.error?.error || 'No se pudo registrar la firma.';
+        const msg = mensajeDeError(err, 'No se pudo registrar la firma.');
         this.notification.error(msg, 'Error');
         this.firmandoActa = false;
       }

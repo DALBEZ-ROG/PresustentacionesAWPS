@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -116,7 +117,7 @@ export class FirmarActaDocenteComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                this.notification.error(err.error?.error || 'No se pudo registrar la firma.', 'Error');
+                this.notification.error(mensajeDeError(err, 'No se pudo registrar la firma.'), 'Error');
                 this.firmando = null;
                 this.cdr.markForCheck();
             }

@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -170,7 +171,7 @@ export class EvaluarRubricaComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al guardar la evaluación.';
+                const msg = mensajeDeError(err, 'Error al guardar la evaluación.');
                 this.notification.error(msg, 'Error');
                 this.enviando = false;
                 this.cdr.markForCheck();

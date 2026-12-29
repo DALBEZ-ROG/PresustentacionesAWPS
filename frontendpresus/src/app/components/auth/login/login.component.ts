@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -54,7 +55,7 @@ export class LoginComponent implements OnInit {
                     } else if (err.status === 401) {
                         this.notification.error('Correo o contraseña incorrectos.', 'Acceso Denegado');
                     } else if (err.status === 400) {
-                        const msg = err.error?.mensaje || 'Datos inválidos. Verifica tu correo y contraseña.';
+                        const msg = mensajeDeError(err, 'Datos inválidos. Verifica tu correo y contraseña.', 'mensaje');
                         this.notification.error(msg, 'Error');
                     } else {
                         this.notification.error('No se pudo conectar con el servidor. Verifica que Spring Boot esté activo.', 'Error de Conexión');

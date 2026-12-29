@@ -1,3 +1,4 @@
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 import { Component, ViewEncapsulation, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -87,7 +88,7 @@ export class AsignarTribunalComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al asignar jurado.';
+                const msg = mensajeDeError(err, 'Error al asignar jurado.');
                 this.notification.error(msg, 'Error');
                 this.enviando = false;
                 this.cdr.markForCheck();
@@ -108,7 +109,7 @@ export class AsignarTribunalComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al asignar tutor.';
+                const msg = mensajeDeError(err, 'Error al asignar tutor.');
                 this.notification.error(msg, 'Error');
                 this.enviando = false;
                 this.cdr.markForCheck();
