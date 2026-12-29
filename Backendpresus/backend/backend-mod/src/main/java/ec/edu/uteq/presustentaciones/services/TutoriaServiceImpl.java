@@ -7,24 +7,14 @@ import ec.edu.uteq.presustentaciones.entities.*;
 import ec.edu.uteq.presustentaciones.enums.EstadoSolicitud;
 import ec.edu.uteq.presustentaciones.repositories.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.security.DigestInputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -40,25 +30,22 @@ public class TutoriaServiceImpl implements TutoriaService {
     private final UsuarioRepository usuarioRepository;
     private final AnteproyectoRepository anteproyectoRepository;
     private final NotificacionService notificacionService;
-
-    @Value("${app.upload.dir.tutorias:uploads/tutorias}")
-    private String uploadDir;
-
-    @Value("${app.upload.dir:uploads/anteproyectos}")
-    private String uploadDirAnteproyectos;
+    private final AlmacenamientoPdf almacenamiento;
 
     public TutoriaServiceImpl(TutorRepository tutorRepository,
                               TutoriaFaseRepository tutoriaFaseRepository,
                               TutoriaMensajeRepository tutoriaMensajeRepository,
                               UsuarioRepository usuarioRepository,
                               AnteproyectoRepository anteproyectoRepository,
-                              NotificacionService notificacionService) {
+                              NotificacionService notificacionService,
+                              AlmacenamientoPdf almacenamiento) {
         this.tutorRepository = tutorRepository;
         this.tutoriaFaseRepository = tutoriaFaseRepository;
         this.tutoriaMensajeRepository = tutoriaMensajeRepository;
         this.usuarioRepository = usuarioRepository;
         this.anteproyectoRepository = anteproyectoRepository;
         this.notificacionService = notificacionService;
+        this.almacenamiento = almacenamiento;
     }
 
     // ── Resumen ───────────────────────────────────────────────────────────────
@@ -170,25 +157,9 @@ public class TutoriaServiceImpl implements TutoriaService {
         Long tutorId = fase.getTutor().getId();
         int numeroFase = fase.getNumeroFase();
 
-        Path dirPath = Paths.get(uploadDir, tutorId.toString(), "fase_" + numeroFase);
-        try {
-            Files.createDirectories(dirPath);
-        } catch (IOException e) {
-            throw new RuntimeException("No se pudo crear el directorio de uploads", e);
-        }
-
-        // Eliminar archivo anterior si existe
-        if (fase.getArchivoPdfEstudiante() != null) {
-            try {
-                Files.deleteIfExists(dirPath.resolve(fase.getArchivoPdfEstudiante()));
-            } catch (IOException e) {
-                log.warn("No se pudo eliminar el archivo anterior: {}", e.getMessage());
-            }
-        }
-
         String nombreArchivo = "tutor_" + tutorId + "_fase" + numeroFase + "_" + UUID.randomUUID() + ".pdf";
-        Path rutaArchivo = dirPath.resolve(nombreArchivo);
-        String sha256 = calcularSha256YGuardar(archivo, rutaArchivo);
+        String sha256 = almacenamiento.guardarPdfFase(archivo, tutorId, numeroFase,
+                nombreArchivo, fase.getArchivoPdfEstudiante());
 
         fase.setArchivoPdfEstudiante(nombreArchivo);
         fase.setSha256Pdf(sha256);
@@ -276,15 +247,7 @@ public class TutoriaServiceImpl implements TutoriaService {
                     .orElseThrow(() -> new RuntimeException("Fase 3 no encontrada"));
 
             // Copiar físicamente el PDF de la Fase 3 a la carpeta de anteproyectos
-            Path origen = Paths.get(uploadDir, tutorId.toString(), "fase_3", fase3.getArchivoPdfEstudiante());
-            Path destDir = Paths.get(uploadDirAnteproyectos);
-            Path destino = destDir.resolve(fase3.getArchivoPdfEstudiante());
-            try {
-                Files.createDirectories(destDir);
-                Files.copy(origen, destino, StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException e) {
-                throw new RuntimeException("No se pudo copiar el PDF de la Fase 3 al directorio de anteproyectos", e);
-            }
+            almacenamiento.copiarFaseAAnteproyectos(tutorId, 3, fase3.getArchivoPdfEstudiante());
 
             anteproyectoRepository.findBySolicitudId(tutor.getSolicitud().getId())
                     .ifPresent(anteproyecto -> {
@@ -383,9 +346,7 @@ public class TutoriaServiceImpl implements TutoriaService {
             throw new RuntimeException("Esta fase no tiene PDF cargado");
         }
 
-        Path ruta = Paths.get(uploadDir,
-                fase.getTutor().getId().toString(),
-                "fase_" + fase.getNumeroFase(),
+        Path ruta = almacenamiento.rutaPdfFase(fase.getTutor().getId(), fase.getNumeroFase(),
                 fase.getArchivoPdfEstudiante()).normalize();
 
         try {
@@ -481,18 +442,5 @@ public class TutoriaServiceImpl implements TutoriaService {
                 .tipo(m.getTipo())
                 .leido(m.getLeido())
                 .build();
-    }
-
-    private String calcularSha256YGuardar(MultipartFile archivo, Path destino) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            try (InputStream is = archivo.getInputStream();
-                 DigestInputStream dis = new DigestInputStream(is, digest)) {
-                Files.copy(dis, destino, StandardCopyOption.REPLACE_EXISTING);
-            }
-            return HexFormat.of().formatHex(digest.digest());
-        } catch (NoSuchAlgorithmException | IOException e) {
-            throw new RuntimeException("Error al calcular SHA-256 del archivo", e);
-        }
     }
 }

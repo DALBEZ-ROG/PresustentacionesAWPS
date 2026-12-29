@@ -8,21 +8,13 @@ import ec.edu.uteq.presustentaciones.repositories.AnteproyectoRepository;
 import ec.edu.uteq.presustentaciones.repositories.SolicitudRepository;
 import ec.edu.uteq.presustentaciones.repositories.UsuarioRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.security.DigestInputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,9 +27,7 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
     private final SolicitudRepository solicitudRepository;
     private final NotificacionService notificacionService;
     private final UsuarioRepository usuarioRepository;
-
-    @Value("${app.upload.dir:uploads/anteproyectos}")
-    private String uploadDir;
+    private final AlmacenamientoPdf almacenamiento;
 
     /** RF-02: tamaño máximo permitido para el PDF del anteproyecto (20 MB). */
     public static final long TAMANO_MAXIMO_BYTES = 20L * 1024 * 1024;
@@ -46,11 +36,13 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
     private static final byte[] FIRMA_PDF = { 0x25, 0x50, 0x44, 0x46 };
 
     public AnteproyectoServiceImpl(AnteproyectoRepository ar, SolicitudRepository sr,
-                                   NotificacionService ns, UsuarioRepository ur) {
+                                   NotificacionService ns, UsuarioRepository ur,
+                                   AlmacenamientoPdf almacenamiento) {
         this.anteproyectoRepository = ar;
         this.solicitudRepository = sr;
         this.notificacionService = ns;
         this.usuarioRepository = ur;
+        this.almacenamiento = almacenamiento;
     }
 
     @Override
@@ -65,14 +57,8 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
         // RF-02: validar tamaño y formato antes de escribir nada en disco
         validarArchivo(archivo);
 
-        Path dirPath = Paths.get(uploadDir);
-        try { Files.createDirectories(dirPath); } catch (IOException e) {
-            throw new RuntimeException("No se pudo crear el directorio de uploads", e);
-        }
-
         String nombreArchivo = "solicitud_" + solicitudId + "_" + UUID.randomUUID() + ".pdf";
-        Path rutaArchivo = dirPath.resolve(nombreArchivo);
-        String sha256 = calcularSha256YGuardar(archivo, rutaArchivo);
+        String sha256 = almacenamiento.guardarAnteproyecto(archivo, nombreArchivo);
 
         Anteproyecto anteproyecto = anteproyectoRepository
                 .findBySolicitudId(solicitudId).orElse(null);
@@ -135,19 +121,6 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
         }
     }
 
-    private String calcularSha256YGuardar(MultipartFile archivo, Path destino) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            try (InputStream is = archivo.getInputStream();
-                 DigestInputStream dis = new DigestInputStream(is, digest)) {
-                Files.copy(dis, destino, StandardCopyOption.REPLACE_EXISTING);
-            }
-            return HexFormat.of().formatHex(digest.digest());
-        } catch (NoSuchAlgorithmException | IOException e) {
-            throw new RuntimeException("Error al calcular SHA-256 del archivo", e);
-        }
-    }
-
     @Override
     public boolean verificarIntegridad(Long solicitudId) {
         Anteproyecto ap = anteproyectoRepository.findBySolicitudId(solicitudId)
@@ -155,12 +128,9 @@ public class AnteproyectoServiceImpl implements AnteproyectoService {
 
         if (ap.getSha256Hash() == null) return false;
 
-        Path rutaArchivo = Paths.get(uploadDir).resolve(ap.getArchivoPdf()).normalize();
+        Path rutaArchivo = almacenamiento.rutaAnteproyecto(ap.getArchivoPdf()).normalize();
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] bytes = Files.readAllBytes(rutaArchivo);
-            String hashActual = HexFormat.of().formatHex(digest.digest(bytes));
-            return hashActual.equals(ap.getSha256Hash());
+            return almacenamiento.calcularSha256(rutaArchivo).equals(ap.getSha256Hash());
         } catch (Exception e) {
             return false;
         }

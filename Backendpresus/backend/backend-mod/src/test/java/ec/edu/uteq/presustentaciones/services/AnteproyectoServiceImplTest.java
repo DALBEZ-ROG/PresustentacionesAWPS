@@ -19,7 +19,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
@@ -85,8 +84,8 @@ class AnteproyectoServiceImplTest {
         solicitud.setEstado(EstadoSolicitud.CREADA);
 
         service = new AnteproyectoServiceImpl(anteproyectoRepository, solicitudRepository,
-                notificacionService, usuarioRepository);
-        ReflectionTestUtils.setField(service, "uploadDir", tempDir.toString());
+                notificacionService, usuarioRepository,
+                new AlmacenamientoPdf(tempDir.toString(), tempDir.toString()));
 
         when(solicitudRepository.findById(SOLICITUD_ID)).thenReturn(Optional.of(solicitud));
         when(anteproyectoRepository.findBySolicitudId(SOLICITUD_ID)).thenReturn(Optional.empty());
