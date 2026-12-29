@@ -199,7 +199,9 @@ class CorsCaracterizacionTest {
         try (InputStream is = getClass().getResourceAsStream(LINEA_BASE)) {
             assertNotNull(is, "Falta la línea base " + LINEA_BASE
                     + ". Generarla con -Dcors.regenerar=true sobre el código original.");
-            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            // Git puede entregar el archivo con fin de linea CRLF (Windows) o LF;
+            // se normaliza para que la comparacion no dependa del sistema operativo.
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
         }
     }
 }
