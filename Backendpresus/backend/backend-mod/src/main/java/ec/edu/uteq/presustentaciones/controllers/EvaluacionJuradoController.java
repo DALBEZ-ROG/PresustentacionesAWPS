@@ -28,7 +28,7 @@ public class EvaluacionJuradoController {
             EvaluacionJuradoDTO dto = service.guardarEvaluacion(solicitudId, juradoId, notaJurado, observaciones);
             return ResponseEntity.ok(dto);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -43,7 +43,7 @@ public class EvaluacionJuradoController {
             }
             return ResponseEntity.ok(dto);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 

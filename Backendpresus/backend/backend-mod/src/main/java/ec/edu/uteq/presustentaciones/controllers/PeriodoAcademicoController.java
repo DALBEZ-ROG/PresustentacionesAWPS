@@ -96,7 +96,7 @@ public class PeriodoAcademicoController {
 
             return ResponseEntity.ok(periodoRepository.save(periodo));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 

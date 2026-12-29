@@ -28,7 +28,7 @@ public class RubricaEvaluacionController {
             EvaluacionRubricaResponse resp = service.registrarEvaluacion(request);
             return ResponseEntity.ok(resp);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -74,7 +74,7 @@ public class RubricaEvaluacionController {
             ObservacionesSolicitudDTO obs = service.obtenerObservacionesSolicitud(solicitudId);
             return ResponseEntity.ok(obs);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 }

@@ -26,7 +26,7 @@ public class CronogramaController {
         try {
             return ResponseEntity.ok(cronogramaService.crearCronograma(solicitudId, salaId, fecha, hora));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -36,7 +36,7 @@ public class CronogramaController {
         try {
             return ResponseEntity.ok(cronogramaService.asignarAutomatico(solicitudId));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 

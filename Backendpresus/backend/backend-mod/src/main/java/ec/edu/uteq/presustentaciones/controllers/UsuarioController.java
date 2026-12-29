@@ -99,7 +99,7 @@ public class UsuarioController {
             Usuario actualizado = usuarioService.actualizarPerfilCompleto(id, req);
             return ResponseEntity.ok(actualizado);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 

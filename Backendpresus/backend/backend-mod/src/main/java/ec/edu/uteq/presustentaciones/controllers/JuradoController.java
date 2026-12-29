@@ -32,7 +32,7 @@ public class JuradoController {
             Jurado j = juradoService.asignarJurado(solicitudId, docenteId, rol);
             return ResponseEntity.ok(j);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -44,7 +44,7 @@ public class JuradoController {
             List<Jurado> jurados = juradoService.listarPorSolicitud(solicitudId);
             return ResponseEntity.ok(jurados);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -67,7 +67,7 @@ public class JuradoController {
             juradoService.eliminarJurado(juradoId);
             return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
@@ -90,7 +90,7 @@ public class JuradoController {
             Tutor t = juradoService.asignarTutor(solicitudId, docenteId);
             return ResponseEntity.ok(t);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ControllerErrorResponse.badRequest(e);
         }
     }
 
