@@ -9,6 +9,7 @@ import { JuradoService } from '../../../services/jurado.service';
 import { ActaService } from '../../../services/acta.service';
 import { JuryEvaluationService, EvaluacionJuradoResponse } from '../../../services/jury-evaluation.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
   selector: 'app-evaluar-solicitud',
@@ -184,7 +185,7 @@ export class EvaluarSolicitudComponent implements OnInit {
         this.generarActaAutomatica();
       },
       error: (err) => {
-        const msg = err.error?.error || 'No se pudo registrar la evaluación.';
+        const msg = mensajeDeError(err, 'No se pudo registrar la evaluación.');
         this.notification.error(msg, 'Error');
         this.enviando = false;
       }
@@ -212,7 +213,7 @@ export class EvaluarSolicitudComponent implements OnInit {
         this.firmandoActa = false;
       },
       error: (err) => {
-        const msg = err.error?.error || 'No se pudo registrar la firma.';
+        const msg = mensajeDeError(err, 'No se pudo registrar la firma.');
         this.notification.error(msg, 'Error');
         this.firmandoActa = false;
       }

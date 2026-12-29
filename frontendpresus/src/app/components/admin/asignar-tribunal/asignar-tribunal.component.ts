@@ -6,6 +6,7 @@ import { JuradoService } from '../../../services/jurado.service';
 import { DocenteService } from '../../../services/docente.service';
 import { SolicitudService } from '../../../services/solicitud.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -87,7 +88,7 @@ export class AsignarTribunalComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al asignar jurado.';
+                const msg = mensajeDeError(err, 'Error al asignar jurado.');
                 this.notification.error(msg, 'Error');
                 this.enviando = false;
                 this.cdr.markForCheck();
@@ -108,7 +109,7 @@ export class AsignarTribunalComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al asignar tutor.';
+                const msg = mensajeDeError(err, 'Error al asignar tutor.');
                 this.notification.error(msg, 'Error');
                 this.enviando = false;
                 this.cdr.markForCheck();

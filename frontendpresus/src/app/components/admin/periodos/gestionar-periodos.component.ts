@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { PeriodoService } from '../../../services/periodo.service';
 import { NotificationService } from '../../../services/notification.service';
 import Swal from 'sweetalert2';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -84,7 +85,7 @@ export class GestionarPeriodosComponent implements OnInit {
                     this.cargar();
                 },
                 error: (err) => {
-                    this.notification.error(err.error?.error || 'Error al actualizar.', 'Error');
+                    this.notification.error(mensajeDeError(err, 'Error al actualizar.'), 'Error');
                     this.enviando = false;
                     this.cdr.markForCheck();
                 }
@@ -97,7 +98,7 @@ export class GestionarPeriodosComponent implements OnInit {
                     this.cargar();
                 },
                 error: (err) => {
-                    this.notification.error(err.error?.error || 'Error al crear periodo.', 'Error');
+                    this.notification.error(mensajeDeError(err, 'Error al crear periodo.'), 'Error');
                     this.enviando = false;
                     this.cdr.markForCheck();
                 }

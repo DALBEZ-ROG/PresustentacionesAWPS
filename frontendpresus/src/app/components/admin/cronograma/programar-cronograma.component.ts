@@ -11,6 +11,7 @@ import { JuradoService } from '../../../services/jurado.service';
 import { TutoriaService } from '../../../services/tutoria.service';
 import { AuthService } from '../../../services/auth.service';
 import { PeriodoService } from '../../../services/periodo.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -185,7 +186,7 @@ export class ProgramarCronogramaComponent implements OnInit {
             },
             error: (err) => {
                 this.enviando = false;
-                this.errorConflicto = err.error?.error || 'No se pudo programar. Verifica la disponibilidad.';
+                this.errorConflicto = mensajeDeError(err, 'No se pudo programar. Verifica la disponibilidad.');
                 this.notification.error(this.errorConflicto!, 'Conflicto de horario');
                 this.cdr.markForCheck();
             }
@@ -207,7 +208,7 @@ export class ProgramarCronogramaComponent implements OnInit {
             },
             error: (err) => {
                 this.asignandoAuto = false;
-                this.errorConflicto = err.error?.error || 'No se encontró disponibilidad automática.';
+                this.errorConflicto = mensajeDeError(err, 'No se encontró disponibilidad automática.');
                 this.notification.error(this.errorConflicto!, 'Sin disponibilidad');
                 this.cdr.markForCheck();
             }

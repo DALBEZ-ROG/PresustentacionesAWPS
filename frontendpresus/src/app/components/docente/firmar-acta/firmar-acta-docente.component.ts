@@ -7,6 +7,7 @@ import { JuradoService } from '../../../services/jurado.service';
 import { AuthService } from '../../../services/auth.service';
 import { DocenteService } from '../../../services/docente.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -116,7 +117,7 @@ export class FirmarActaDocenteComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                this.notification.error(err.error?.error || 'No se pudo registrar la firma.', 'Error');
+                this.notification.error(mensajeDeError(err, 'No se pudo registrar la firma.'), 'Error');
                 this.firmando = null;
                 this.cdr.markForCheck();
             }

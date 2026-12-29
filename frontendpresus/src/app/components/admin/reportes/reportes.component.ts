@@ -6,6 +6,7 @@ import { EvaluacionService } from '../../../services/evaluacion.service';
 import { ActaService } from '../../../services/acta.service';
 import { CronogramaService } from '../../../services/cronograma.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -95,7 +96,7 @@ export class ReportesComponent implements OnInit {
                 this.cargarTodo();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al generar acta.';
+                const msg = mensajeDeError(err, 'Error al generar acta.');
                 this.notification.error(msg, 'Error');
                 this.generandoId = null;
                 this.cdr.markForCheck();

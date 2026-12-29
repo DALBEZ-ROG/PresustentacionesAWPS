@@ -9,6 +9,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { TutoriaService } from '../../../services/tutoria.service';
 import { AuthService } from '../../../services/auth.service';
 import Swal from 'sweetalert2';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -177,7 +178,7 @@ export class AsignarJuradosComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'No se pudo asignar el jurado.';
+                const msg = mensajeDeError(err, 'No se pudo asignar el jurado.');
                 this.notification.error(msg, 'Error');
                 this.procesando = false;
                 this.cdr.markForCheck();
@@ -196,7 +197,7 @@ export class AsignarJuradosComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'No se pudo asignar automáticamente.';
+                const msg = mensajeDeError(err, 'No se pudo asignar automáticamente.');
                 this.notification.error(msg, 'Error');
                 this.procesando = false;
                 this.cdr.markForCheck();
@@ -241,7 +242,7 @@ export class AsignarJuradosComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'No se pudo asignar tutor.';
+                const msg = mensajeDeError(err, 'No se pudo asignar tutor.');
                 this.notification.error(msg, 'Error');
                 this.procesando = false;
                 this.cdr.markForCheck();

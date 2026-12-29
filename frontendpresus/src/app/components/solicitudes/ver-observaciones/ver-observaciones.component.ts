@@ -3,6 +3,7 @@ import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { RubricaEvaluacionService, ObservacionesSolicitudDTO } from '../../../services/rubrica-evaluacion.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 @Component({
     encapsulation: ViewEncapsulation.None,
@@ -42,7 +43,7 @@ export class VerObservacionesComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                this.error = err.error?.error || 'Error al cargar las observaciones.';
+                this.error = mensajeDeError(err, 'Error al cargar las observaciones.');
                 this.cargando = false;
                 this.notification.error(this.error || 'Error al cargar las observaciones.', 'Error');
                 this.cdr.markForCheck();

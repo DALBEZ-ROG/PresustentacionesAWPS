@@ -8,6 +8,7 @@ import { JuradoService } from '../../../services/jurado.service';
 import { AuthService } from '../../../services/auth.service';
 import { SolicitudService } from '../../../services/solicitud.service';
 import { NotificationService } from '../../../services/notification.service';
+import { mensajeDeError } from '../../../utils/mensaje-de-error';
 
 interface EvaluacionJuradoSimple {
   notaJurado: number | null;
@@ -170,7 +171,7 @@ export class EvaluarRubricaComponent implements OnInit {
                 this.cdr.markForCheck();
             },
             error: (err) => {
-                const msg = err.error?.error || 'Error al guardar la evaluación.';
+                const msg = mensajeDeError(err, 'Error al guardar la evaluación.');
                 this.notification.error(msg, 'Error');
                 this.enviando = false;
                 this.cdr.markForCheck();
